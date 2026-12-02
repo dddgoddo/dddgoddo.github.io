@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bb.thuid.net — 創作與實驗室入口</title>
+    <style>
+      :root {
+        --bg: #0b1120;
+        --card: rgba(30, 41, 59, 0.72);
+        --border: rgba(148, 163, 184, 0.22);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.18), transparent 42%),
+          radial-gradient(circle at 82% 75%, rgba(250, 204, 21, 0.14), transparent 45%),
+          var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+      }
+      main {
+        width: 100%;
+        max-width: 820px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #e0f2fe;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        padding: 6px 14px;
+        border-radius: 999px;
+      }
+      h1 {
+        margin: 16px 0 8px;
+        font-size: clamp(28px, 5vw, 42px);
+        letter-spacing: -0.02em;
+      }
+      .subtitle {
+        margin: 0 0 32px;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 24px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        text-decoration: none;
+        color: inherit;
+        backdrop-filter: blur(12px);
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(56, 189, 248, 0.6);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 21px;
+      }
+      .card p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .path {
+        margin-top: auto;
+        padding-top: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        color: #facc15;
+      }
+      footer {
+        margin-top: 32px;
+        font-size: 13px;
+        color: #64748b;
+      }
+      footer a {
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="badge">bb.thuid.net · GitHub Pages Hub</span>
+      <h1>bb 的網頁實驗室</h1>
+      <p class="subtitle">獨立專案統一掛載於 <code>bb.thuid.net</code> 底下，點選下方卡片直接進入體驗。</p>
+
+      <section class="grid">
+        <a class="card" href="./thu-id-3d/">
+          <span class="tag">3D Web Game · Three.js</span>
+          <h2>東海工設系館 3D 冒險</h2>
+          <p>依真實 B1F–3F 平面圖與 1F THUD 門廳實景打造的 Roblox 風格網頁 3D 探索遊戲。</p>
+          <span class="path">/thu-id-3d/ →</span>
+        </a>
+
+        <a class="card" href="./bb-weird-web-tools/">
+          <span class="tag">50+ Web Experiments</span>
+          <h2>怪怪網頁工具箱</h2>
+          <p>Weird Web Tools — 瀏覽器創作實驗室與各種奇奇怪怪的互動小工具合集。</p>
+          <span class="path">/bb-weird-web-tools/ →</span>
+        </a>
+      </section>
+
+      <footer>
+        Hosted on GitHub Pages · <a href="https://github.com/dddgoddo" target="_blank" rel="noreferrer">@dddgoddo</a>
+      </footer>
+    </main>
+  </body>
+</html>
