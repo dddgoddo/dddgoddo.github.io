@@ -1,151 +1,153 @@
 <!doctype html>
-<html lang="zh-Hant">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bb.thuid.net — 創作與實驗室入口</title>
-    <style>
-      :root {
-        --bg: #0b1120;
-        --card: rgba(30, 41, 59, 0.72);
-        --border: rgba(148, 163, 184, 0.22);
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --accent: #38bdf8;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif;
-        color: var(--text);
-        background:
-          radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.18), transparent 42%),
-          radial-gradient(circle at 82% 75%, rgba(250, 204, 21, 0.14), transparent 45%),
-          var(--bg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 32px 20px;
-      }
-      main {
-        width: 100%;
-        max-width: 820px;
-      }
-      .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 700;
-        color: #e0f2fe;
-        background: rgba(56, 189, 248, 0.14);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        padding: 6px 14px;
-        border-radius: 999px;
-      }
-      h1 {
-        margin: 16px 0 8px;
-        font-size: clamp(28px, 5vw, 42px);
-        letter-spacing: -0.02em;
-      }
-      .subtitle {
-        margin: 0 0 32px;
-        color: var(--muted);
-        font-size: 16px;
-        line-height: 1.6;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 18px;
-      }
-      .card {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 24px;
-        border-radius: 18px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        text-decoration: none;
-        color: inherit;
-        backdrop-filter: blur(12px);
-        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      }
-      .card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(56, 189, 248, 0.6);
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-      }
-      .tag {
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--accent);
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-      .card h2 {
-        margin: 0;
-        font-size: 21px;
-      }
-      .card p {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.6;
-        color: var(--muted);
-      }
-      .path {
-        margin-top: auto;
-        padding-top: 10px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 13px;
-        color: #facc15;
-      }
-      footer {
-        margin-top: 32px;
-        font-size: 13px;
-        color: #64748b;
-      }
-      footer a {
-        color: #94a3b8;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <span class="badge">bb.thuid.net · GitHub Pages Hub</span>
-      <h1>bb 的網頁實驗室</h1>
-      <p class="subtitle">獨立專案統一掛載於 <code>bb.thuid.net</code> 底下，點選下方卡片直接進入體驗。</p>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>bb.thuid.net</title>
+<meta name="description" content="陳禹賓 bb 的網頁、遊戲和亂做的東西。東海工設。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400&family=Huninn&family=Space+Mono&display=swap" rel="stylesheet" />
+<style>
+  /* Outfit 自架完整字檔，保留 ss01 替代字形（Google Fonts 會剝掉）。跟作品集同一份 */
+  @font-face {
+    font-family: "Outfit"; src: url("./fonts/Outfit-Variable.woff2") format("woff2");
+    font-weight: 100 900; font-display: swap;
+  }
+  :root {
+    --head: "Outfit", "Huninn", sans-serif;
+    --paper: #f1ead7;
+    --ink: #171717;
+    --ink2: #6e5f4b;
+    --line: #d4c4a8;
+    --accent: #6d4fa3;
+    --glow: #b6b9ff;
+    --gut: clamp(1rem, 4vw, 2.5rem);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+    background: var(--paper); color: var(--ink);
+    font: 400 1rem/1.7 "Plus Jakarta Sans", "Huninn", sans-serif;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .mono { font: 400 0.75rem/1.4 "Space Mono", "Huninn", monospace; letter-spacing: 0.14em; color: var(--ink2); }
 
-      <section class="grid">
-        <a class="card" href="./thu-id-3d/">
-          <span class="tag">3D Web Game · Three.js</span>
-          <h2>東海工設系館 3D 冒險</h2>
-          <p>依真實 B1F–3F 平面圖與 1F THUD 門廳實景打造的 Roblox 風格網頁 3D 探索遊戲。</p>
-          <span class="path">/thu-id-3d/ →</span>
-        </a>
+  header {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 1.25rem var(--gut); border-bottom: 1px solid var(--line);
+  }
+  header b { font: 700 1rem/1 var(--head); letter-spacing: 0.04em; }
+  header b, .intro h1, .row h2, .big { font-feature-settings: "ss01" 1, "cv01" 1; }
 
-        <a class="card" href="./bb-weird-web-tools/">
-          <span class="tag">50+ Web Experiments</span>
-          <h2>怪怪網頁工具箱</h2>
-          <p>Weird Web Tools — 瀏覽器創作實驗室與各種奇奇怪怪的互動小工具合集。</p>
-          <span class="path">/bb-weird-web-tools/ →</span>
-        </a>
+  .intro {
+    display: grid; grid-template-columns: 1fr minmax(0, 26rem); gap: 2rem; align-items: end;
+    padding: clamp(3rem, 10vh, 7rem) var(--gut) 2.5rem;
+  }
+  .intro h1 {
+    margin: 0; font: 400 clamp(2.125rem, 6vw, 4.5rem)/1.15 var(--head);
+  }
+  .intro p { margin: 0; color: var(--ink2); }
 
-        <a class="card" href="./log/">
-          <span class="tag">Decision Log · 165 個決定</span>
-          <h2>LLai 決策歷史</h2>
-          <p>從 8 月的 HH 數位大腦到 12 月定方向：bb 學 AI 一路做過的決定、為什麼、後來被什麼推翻。整頁是一條點河，點開看細節。</p>
-          <span class="path">/log/ →</span>
-        </a>
-      </section>
+  ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  li { border-bottom: 1px solid var(--line); }
+  .row {
+    display: grid; grid-template-columns: 13rem 1fr 12rem 2rem; gap: 2rem; align-items: baseline;
+    padding: 1.75rem var(--gut);
+    transition: background-color 120ms cubic-bezier(.2, 0, 0, 1);
+  }
+  @media (hover: hover) { .row:hover { background: color-mix(in srgb, var(--glow) 22%, transparent); } }
+  .row h2 { margin: 0; font: 400 clamp(1.5rem, 3vw, 2.25rem)/1.2 var(--head); }
+  .row p { margin: 0.35rem 0 0; color: var(--ink2); }
+  .arrow { font: 400 1.5rem/1 var(--head); justify-self: end; transition: transform 240ms cubic-bezier(.2, 0, 0, 1); }
+  @media (hover: hover) { .row:hover .arrow { transform: translate(4px, -4px); color: var(--accent); } }
 
-      <footer>
-        Hosted on GitHub Pages · <a href="https://github.com/dddgoddo" target="_blank" rel="noreferrer">@dddgoddo</a>
-      </footer>
-    </main>
-  </body>
+  /* 底部大字：預設是 bb，滑到哪一列就換成那一列的名字 */
+  footer { margin-top: auto; padding: 4rem 0 0; overflow: hidden; }
+  .foot { display: flex; justify-content: space-between; gap: 1rem; padding: 0 var(--gut) 0.75rem; }
+  .big {
+    margin: 0; padding: 0 var(--gut);
+    font: 700 clamp(5rem, 26vw, 22rem)/0.8 var(--head); letter-spacing: -0.04em;
+    white-space: nowrap; transform: translateY(0.1em);
+  }
+
+  @media (max-width: 1024px) { .intro { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .intro { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr 2rem; gap: 0.25rem 1rem; }
+    .row .mono:first-child { grid-column: 1 / -1; }
+    .row .kind { grid-column: 1; }
+    .arrow { grid-row: 2; grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .row, .arrow { transition: none; } }
+</style>
+</head>
+<body>
+  <header>
+    <b>bb.thuid.net</b>
+    <span class="mono">陳禹賓 · 東海工設</span>
+  </header>
+
+  <section class="intro">
+    <h1>工設系學生的網頁、<br />遊戲和亂做的東西。</h1>
+    <p>每一個都是獨立的網站，風格各自決定。有些很認真，有些是搞笑弄的。</p>
+  </section>
+
+  <ol>
+    <li>
+      <a class="row" href="./thu-id-3d/" data-big="系館">
+        <span class="mono">/thu-id-3d/</span>
+        <span><h2>東海工設系館 3D 冒險</h2><p>照真實 B1F～3F 平面圖和 1F 門廳蓋的，可以在系館裡亂跑。</p></span>
+        <span class="mono kind">3D 網頁遊戲<br />Three.js</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a class="row" href="./bb-weird-web-tools/" data-big="怪怪">
+        <span class="mono">/bb-weird-web-tools/</span>
+        <span><h2>怪怪網頁工具箱</h2><p>五十幾個瀏覽器小工具和互動實驗，一個資料夾一個。</p></span>
+        <span class="mono kind">網頁實驗<br />HTML · Canvas</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a class="row" href="./log/" data-big="決策">
+        <span class="mono">/log/</span>
+        <span><h2>LLai 決策歷史</h2><p>從 8 月到 12 月，學 AI 一路做過的 165 個決定：為什麼、後來被什麼推翻。</p></span>
+        <span class="mono kind">學習記錄<br />點河時間軸</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a class="row" href="https://cbobw.github.io/bb-portfolio/" data-big="作品">
+        <span class="mono">bb-portfolio</span>
+        <span><h2>作品集</h2><p>手繪、設計，還有一間秘密房間。之後會搬到這個網域。</p></span>
+        <span class="mono kind">作品集<br />Astro</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+  </ol>
+
+  <footer>
+    <div class="foot">
+      <span class="mono">© 2026 陳禹賓</span>
+      <a class="mono" href="https://github.com/dddgoddo" rel="noreferrer">GitHub ↗</a>
+    </div>
+    <p class="big" aria-hidden="true" data-bigtext>bb</p>
+  </footer>
+
+  <script>
+    const big = document.querySelector('[data-bigtext]');
+    document.querySelectorAll('[data-big]').forEach((row) => {
+      const show = () => { big.textContent = row.dataset.big; };
+      const back = () => { big.textContent = 'bb'; };
+      row.addEventListener('mouseenter', show);
+      row.addEventListener('focus', show);
+      row.addEventListener('mouseleave', back);
+      row.addEventListener('blur', back);
+    });
+  </script>
+</body>
 </html>
