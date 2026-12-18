@@ -1,5 +1,5 @@
 ---
-# 這兩行 --- 不能刪：有它 GitHub Pages 才會自動列出 misc/ 裡的 HTML
+# 這兩行 --- 不能刪：有它 GitHub Pages 才會自動列出 misc/ 裡的單檔 HTML
 ---
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -7,42 +7,135 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>雜項 · bb.thuid.net</title>
+<meta name="description" content="單檔小工具、展場互動原型和臨時放上來的實驗。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400&family=Huninn&family=Space+Mono&display=swap" rel="stylesheet" />
 <style>
   @font-face {
     font-family: "Outfit"; src: url("../fonts/Outfit-Variable.woff2") format("woff2");
     font-weight: 100 900; font-display: swap;
   }
-  :root { --paper: #f1ead7; --ink: #171717; --ink2: #6e5f4b; --line: #d4c4a8; --accent: #6d4fa3; --glow: #b6b9ff; --gut: clamp(1rem, 4vw, 2.5rem); }
+  :root {
+    --head: "Outfit", "Huninn", sans-serif;
+    --paper: #f1ead7;
+    --ink: #171717;
+    --ink2: #6e5f4b;
+    --line: #d4c4a8;
+    --accent: #6d4fa3;
+    --glow: #b6b9ff;
+    --gut: clamp(1rem, 4vw, 2.5rem);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.7 "Plus Jakarta Sans", "Huninn", sans-serif; }
+  html { background: var(--paper); }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+    background: var(--paper); color: var(--ink);
+    font: 400 1rem/1.7 "Plus Jakarta Sans", "Huninn", sans-serif;
+  }
   a { color: inherit; text-decoration: none; }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  header { padding: 1.25rem var(--gut); border-bottom: 1px solid var(--line); font: 400 0.75rem/1.4 "Space Mono", "Huninn", monospace; letter-spacing: 0.14em; color: var(--ink2); }
-  h1 { margin: 0; padding: clamp(2.5rem, 8vh, 5rem) var(--gut) 1.5rem; font: 400 clamp(2.125rem, 6vw, 4.5rem)/1.15 "Outfit", "Huninn", sans-serif; }
-  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .mono { font: 400 0.75rem/1.4 "Space Mono", "Huninn", monospace; letter-spacing: 0.14em; color: var(--ink2); }
+
+  header {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 1.25rem var(--gut); border-bottom: 1px solid var(--line);
+  }
+  header a { font: 700 1rem/1 var(--head); letter-spacing: 0.04em; font-feature-settings: "ss01" 1, "cv01" 1; }
+  header a:hover { color: var(--accent); }
+
+  .intro {
+    display: grid; grid-template-columns: 1fr minmax(0, 26rem); gap: 2rem; align-items: end;
+    padding: clamp(2.5rem, 8vh, 5.5rem) var(--gut) 2rem;
+  }
+  .intro h1 {
+    margin: 0; font: 400 clamp(2.125rem, 6vw, 4.5rem)/1.15 var(--head);
+    font-feature-settings: "ss01" 1, "cv01" 1;
+  }
+  .intro p { margin: 0; color: var(--ink2); }
+
+  ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
   li { border-bottom: 1px solid var(--line); }
-  li a, li.empty { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem var(--gut); font-size: 1.5rem; overflow-wrap: anywhere; }
-  li.empty { font-size: 1rem; color: var(--ink2); }
-  @media (hover: hover) { li a:hover { background: color-mix(in srgb, var(--glow) 22%, transparent); } }
+  .row {
+    display: grid; grid-template-columns: 13rem 1fr 12rem 2rem; gap: 2rem; align-items: baseline;
+    padding: 1.6rem var(--gut);
+    transition: background-color 120ms cubic-bezier(.2, 0, 0, 1);
+  }
+  @media (hover: hover) { .row:hover { background: color-mix(in srgb, var(--glow) 22%, transparent); } }
+  .row .mono:first-child { overflow-wrap: anywhere; }
+  .row h2 {
+    margin: 0; font: 400 clamp(1.4rem, 2.8vw, 2.1rem)/1.22 var(--head);
+    font-feature-settings: "ss01" 1, "cv01" 1; overflow-wrap: anywhere;
+  }
+  .row p { margin: 0.35rem 0 0; color: var(--ink2); }
+  .arrow { font: 400 1.5rem/1 var(--head); justify-self: end; transition: transform 240ms cubic-bezier(.2, 0, 0, 1); }
+  @media (hover: hover) { .row:hover .arrow { transform: translate(4px, -4px); color: var(--accent); } }
+
+  footer {
+    margin-top: auto; padding: 3rem var(--gut) 1.5rem;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 1024px) { .intro { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr 2rem; gap: 0.25rem 1rem; }
+    .row .mono:first-child { grid-column: 1 / -1; }
+    .row .kind { grid-column: 1; }
+    .arrow { grid-row: 2; grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .row, .arrow { transition: none; } }
 </style>
 </head>
 <body>
-  <header><a href="../">← bb.thuid.net</a></header>
-  <h1>雜項</h1>
-  <ul>
-    {%- assign count = 0 -%}
+  <header>
+    <a href="../">← bb.thuid.net</a>
+    <span class="mono">/misc/ · 雜項</span>
+  </header>
+
+  <section class="intro">
+    <h1>雜項</h1>
+    <p>單檔小工具、展場互動原型和臨時丟上來的東西。子資料夾內部頁面不列在這裡。</p>
+  </section>
+
+  <ol>
+    <li>
+      <a class="row" href="./shiji/">
+        <span class="mono">/misc/shiji/</span>
+        <span><h2>《肆季》四季壓卡片</h2><p>東海工設第 37 屆期末展互動裝置，含手勢液壓台、12 張官方月曆貼紙與手機分享頁。</p></span>
+        <span class="mono kind">展覽互動<br />HTML · Canvas</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
     {%- assign files = site.static_files | sort: "path" -%}
     {%- for f in files -%}
-      {%- if f.path contains "/misc/" and f.extname == ".html" %}
-    <li><a href="{{ f.path | uri_escape }}"><span>{{ f.basename | escape }}</span><span aria-hidden="true">↗</span></a></li>
-        {%- assign count = count | plus: 1 -%}
+      {%- assign rel = f.path | remove_first: "/misc/" -%}
+      {%- if f.path contains "/misc/" and f.extname == ".html" -%}
+        {%- unless rel contains "/" -%}
+          {%- assign title = f.basename -%}
+          {%- assign desc = "獨立單檔 HTML 小工具。" -%}
+          {%- assign kind = "單檔工具<br />HTML" -%}
+          {%- if f.basename == "WADE-GUIDE_C1_G4_v8_3D檢視器" -%}
+            {%- assign title = "WADE-GUIDE C1 3D 檢視器" -%}
+            {%- assign desc = "G4_v8 CAD 模型 3D 互動檢視與展開動畫。" -%}
+            {%- assign kind = "3D 檢視器<br />單檔 HTML" -%}
+          {%- endif %}
+    <li>
+      <a class="row" href="{{ f.path | uri_escape }}">
+        <span class="mono">/misc/{{ f.basename | escape }}</span>
+        <span><h2>{{ title | escape }}</h2><p>{{ desc }}</p></span>
+        <span class="mono kind">{{ kind }}</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+        {%- endunless -%}
       {%- endif -%}
     {%- endfor -%}
-    {%- if count == 0 %}
-    <li class="empty">還沒有東西。</li>
-    {%- endif %}
-    <li><a href="/misc/shiji/"><span>肆季・四季壓卡片互動體驗</span><span aria-hidden="true">↗</span></a></li>
-  </ul>
+  </ol>
+
+  <footer>
+    <span class="mono">© 2026 陳禹賓</span>
+    <a class="mono" href="../">← 回首頁</a>
+  </footer>
 </body>
 </html>
