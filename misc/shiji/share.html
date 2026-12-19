@@ -19,7 +19,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23287C70'/><path d='M50 10 L60 38 L90 42 L66 60 L74 90 L50 72 L26 90 L34 60 L10 42 L40 38 Z' fill='%23F0B4D0'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Noto+Sans+TC:wght@500;600;700;800&family=Noto+Serif+TC:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f7f5f6;
@@ -701,9 +701,6 @@ function drawBackdrop(c,w,h,isStory){
     c.lineWidth=2.6-i*0.45;
     c.beginPath();c.moveTo(-20,h*0.77+i*18);c.quadraticCurveTo(w*0.16,h*0.91+i*12,w*0.34,h+20);c.stroke();
   }
-  c.strokeStyle=rgba(THEME.botDot,0.28);c.lineWidth=1.6;
-  const lineY=isStory?h*0.125:h*0.145;
-  c.beginPath();c.moveTo(w*0.07,lineY+22);c.lineTo(w*0.28,lineY-18);c.lineTo(w*0.76,lineY+4);c.lineTo(w*0.94,lineY+34);c.stroke();
 
   if(BRAND.leftBurst){
     c.globalAlpha=0.22;const bw=230,bh=bw*(BRAND.leftBurst.naturalHeight/BRAND.leftBurst.naturalWidth);
@@ -727,9 +724,8 @@ function drawBackdrop(c,w,h,isStory){
   }
 }
 
-/* M10 收藏卡細節：草寫英文月份、Try/at/will 三層疊影字、No.XXXX 收藏角標 */
+/* 貼紙背後月份雙層光暈（與當月色票高對比連動，背景留白聚焦主貼紙） */
 function drawCollectorDetails(c,w,isStory,cx,cy){
-  // 1. 貼紙背後月份雙層光暈（與當月色票高對比連動）
   const rOut=isStory?540:440;
   let gl=c.createRadialGradient(cx,cy,30,cx,cy,rOut);
   gl.addColorStop(0,rgba(THEME.haloOuter,0.38));
@@ -742,72 +738,6 @@ function drawCollectorDetails(c,w,isStory,cx,cy){
   gl.addColorStop(0,rgba(THEME.haloInner,0.28));
   gl.addColorStop(1,rgba(THEME.haloInner,0));
   c.fillStyle=gl;c.beginPath();c.arc(cx+40,cy-60,rIn,0,Math.PI*2);c.fill();
-
-  // 2. 左側縱排草寫英文月份（Great Vibes，呼應官方貼紙語彙，柔和襯托不搶主角）
-  const enMonth=MONTH_FULL_EN[month]||'April';
-  c.save();
-  const sx=isStory?128:150;
-  c.translate(sx,cy);
-  c.rotate(-Math.PI/2);
-  c.textAlign='center';c.textBaseline='middle';
-  let scriptSize=isStory?154:128;
-  c.font=`400 ${scriptSize}px ${FONT_SCRIPT}`;
-  const maxSpan=isStory?760:620;
-  const sw=c.measureText(enMonth).width;
-  if(sw>maxSpan){
-    scriptSize=Math.round(scriptSize*(maxSpan/sw));
-    c.font=`400 ${scriptSize}px ${FONT_SCRIPT}`;
-  }
-  c.fillStyle=rgba(THEME.topDot,0.26);
-  c.fillText(enMonth,5,5);
-  c.fillStyle=rgba(THEME.scriptCol,0.34);
-  c.fillText(enMonth,0,0);
-  c.restore();
-
-  // 3. 右側淡淡的 Try / at / will 三層疊影字
-  const words=['Try','at','will'];
-  const rx=isStory?946:934;
-  const rStartY=isStory?696:468;
-  const rStep=isStory?80:66;
-  const rFont=isStory?64:54;
-  c.save();
-  c.textAlign='center';c.textBaseline='middle';
-  c.font=`italic 600 ${rFont}px ${FONT_SERIF}`;
-  words.forEach((word,idx)=>{
-    const wy=rStartY+idx*rStep;
-    c.fillStyle=rgba(THEME.topDot,0.28);
-    c.fillText(word,rx+8,wy+8);
-    c.fillStyle=rgba(THEME.botDot,0.22);
-    c.fillText(word,rx+4,wy+4);
-    c.fillStyle=rgba(THEME.inkAccent,0.38);
-    c.fillText(word,rx,wy);
-  });
-  c.restore();
-
-  // 4. 右上精緻 No.XXXX 收藏編號角標（位於安全區右側留白，絕不遮擋貼紙）
-  c.save();
-  const bx=isStory?936:928;
-  const by=isStory?454:234;
-  const bw=isStory?164:156;
-  const bh=isStory?76:70;
-  c.translate(bx,by);
-  c.rotate(-0.04);
-  c.fillStyle=THEME.cardSh1;
-  c.fillRect(-bw/2+5,-bh/2+5,bw,bh);
-  c.fillStyle='#fcfbfb';
-  c.fillRect(-bw/2,-bh/2,bw,bh);
-  c.strokeStyle=THEME.cardSh2;
-  c.lineWidth=2.2;
-  c.strokeRect(-bw/2,-bh/2,bw,bh);
-
-  c.textAlign='center';c.textBaseline='middle';
-  c.fillStyle=THEME.inkAccent;
-  c.font=`700 ${isStory?14:13}px ${FONT_SANS}`;
-  c.fillText('EDITION · 37th',0,-bh*0.22);
-  c.fillStyle='#1c483c';
-  c.font=`700 ${isStory?30:27}px ${FONT_SERIF}`;
-  c.fillText(`No.${packId}`,0,bh*0.18);
-  c.restore();
 }
 
 function drawSticker(c,cx,cy,size){
@@ -876,11 +806,12 @@ function drawSticker(c,cx,cy,size){
   c.restore();
 }
 
-/* M4 + W7a 作品配方依實際像素寬度排版：最多列 3 件，超寬自然折兩行或加「等 N 件」，絕不硬切 S… 或溢框 */
+/* M4 + W7a 作品配方依實際像素寬度排版：非粗體 400、最多列 3 件，超寬自然折兩行或加「等 N 件」，絕不硬切 S… 或溢框 */
+const RECIPE_FONT_WEIGHT=400;
 function layoutRecipeLines(g,works,totalCount,maxW,baseSize){
   const prefix='作品配方｜';
   const fitText=(text,fontPx)=>{
-    g.font=`700 ${fontPx}px ${FONT_SANS}`;
+    g.font=`${RECIPE_FONT_WEIGHT} ${fontPx}px ${FONT_SANS}`;
     return g.measureText(text).width<=maxW;
   };
   if(!works.length){
@@ -895,14 +826,14 @@ function layoutRecipeLines(g,works,totalCount,maxW,baseSize){
   if(fitText(singleLine,baseSize)){
     return{lines:[singleLine],fontSize:baseSize};
   }
-  // 微幅縮小 2px 若能單行放下，視覺最清爽
+  // 微幅縮小 3px 若能單行放下，視覺最清爽
   if(fitText(singleLine,baseSize-3)){
     return{lines:[singleLine],fontSize:baseSize-3};
   }
 
   // 2. 自然依作品邊界折成兩行（最多 2 行，絕不從品名中間硬截斷）
   const twoSize=Math.max(25,baseSize-4);
-  g.font=`700 ${twoSize}px ${FONT_SANS}`;
+  g.font=`${RECIPE_FONT_WEIGHT} ${twoSize}px ${FONT_SANS}`;
 
   // 嘗試從多件到少件（3 -> 2 -> 1 件）找最乾淨的兩行斷點
   for(let count=picks.length;count>=1;count--){
@@ -915,7 +846,7 @@ function layoutRecipeLines(g,works,totalCount,maxW,baseSize){
       const l2=list[0]+suf;
       let sz=twoSize;
       while(sz>20){
-        g.font=`700 ${sz}px ${FONT_SANS}`;
+        g.font=`${RECIPE_FONT_WEIGHT} ${sz}px ${FONT_SANS}`;
         if(g.measureText(l2).width<=maxW)break;
         sz-=2;
       }
@@ -933,7 +864,7 @@ function layoutRecipeLines(g,works,totalCount,maxW,baseSize){
 
   // 最後防線：若有極端異常外部 ?w= 超長字串，仍保證不超出 maxW
   let fallback=prefix+picks[0]+moreSuffix(1);
-  g.font=`700 24px ${FONT_SANS}`;
+  g.font=`${RECIPE_FONT_WEIGHT} 24px ${FONT_SANS}`;
   while(fallback.length>8 && g.measureText(fallback+'…').width>maxW){
     fallback=fallback.slice(0,-1);
   }
@@ -985,8 +916,8 @@ function renderPhoto(mode){
   const g=c.getContext('2d');
   drawBackdrop(g,w,h,isStory);
 
-  // M2：9:16 頂部字標與展期下移至 y >= 265（避開 IG 頭貼／帳號列）
-  const topPad=isStory?268:36;
+  // 依使用者視覺定稿（附圖二）：9:16 頂部字標與展期上移至 topPad = 68（對齊上黃線 y = 76）
+  const topPad=isStory?68:36;
   if(BRAND.avatarClean){
     g.save();g.globalCompositeOperation='multiply';
     const lw=isStory?144:128,lh=lw*(BRAND.avatarClean.naturalHeight/BRAND.avatarClean.naturalWidth);
@@ -1003,43 +934,44 @@ function renderPhoto(mode){
 
   // M3：已移除斜放明信片，讓官方月曆貼紙成為俐落唯一主角
   const stickerCx=w/2;
-  const stickerCy=isStory?842:544;
+  const stickerCy=isStory?816:538;
   const stickerSize=isStory?930:735;
 
-  // M10：月份光暈、草寫英文月份、Try/at/will 三層疊影字、No.XXXX 收藏編號角標
+  // 貼紙背後月份雙層柔和光暈
   drawCollectorDetails(g,w,isStory,stickerCx,stickerCy);
 
   // 主貼紙居中放大於安全區
   drawSticker(g,stickerCx,stickerCy,stickerSize);
 
-  // M2：底部展場資訊牌底緣收在 y <= 1650（含錯位影 1648 <= 1650，避開 IG 回覆列）
-  const cardW=952,cardH=isStory?314:306,cardX=(w-cardW)/2,cardY=isStory?1322:936;
+  // M2 + 附圖三：底部白框加高保留充裕頂部呼吸留白，底緣含錯位影仍收在 1648 <= 1650
+  const cardW=952,cardH=isStory?334:326,cardX=(w-cardW)/2,cardY=isStory?1302:928;
   g.fillStyle=THEME.cardSh2;g.fillRect(cardX+12,cardY+12,cardW,cardH);
   g.fillStyle=THEME.cardSh1;g.fillRect(cardX+6,cardY+6,cardW,cardH);
   g.fillStyle='#fcfbfb';g.fillRect(cardX,cardY,cardW,cardH);
   g.strokeStyle=THEME.cardSh2;g.lineWidth=3;g.strokeRect(cardX,cardY,cardW,cardH);
 
-  // M4 + W7a：依 cardW - 88 實際像素寬度安全排版
+  // M4 + W7a：依 cardW - 88 實際像素寬度安全排版（非粗體 400 與標題形成層次對比）
   const recipeMaxW=cardW-88;
-  const recipeLayout=layoutRecipeLines(g,rawWorks,totalWorks,recipeMaxW,isStory?30:27);
+  const recipeLayout=layoutRecipeLines(g,rawWorks,totalWorks,recipeMaxW,isStory?29:27);
   const twoLines=recipeLayout.lines.length>1;
 
   g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#1c483c';g.font=`700 ${isStory?44:39}px ${FONT_SERIF}`;
-  g.fillText(`《肆季》#${mm} ${MONTH_ZH[month]}貼紙 · No.${packId}`,w/2,cardY+(twoLines?38:44));
+  const titleSize=isStory?(twoLines?44:46):(twoLines?40:42);
+  g.fillStyle='#1c483c';g.font=`700 ${titleSize}px ${FONT_SERIF}`;
+  g.fillText(`${MONTH_ZH[month]}貼紙`,w/2,cardY+(twoLines?(isStory?52:50):(isStory?60:58)));
 
-  g.fillStyle='#2a4b43';g.font=`700 ${recipeLayout.fontSize}px ${FONT_SANS}`;
+  g.fillStyle='#2a4b43';g.font=`${RECIPE_FONT_WEIGHT} ${recipeLayout.fontSize}px ${FONT_SANS}`;
   if(twoLines){
-    g.fillText(recipeLayout.lines[0],w/2,cardY+82);
-    g.fillText(recipeLayout.lines[1],w/2,cardY+114);
+    g.fillText(recipeLayout.lines[0],w/2,cardY+(isStory?95:91));
+    g.fillText(recipeLayout.lines[1],w/2,cardY+(isStory?126:121));
   }else{
-    g.fillText(recipeLayout.lines[0],w/2,cardY+96);
+    g.fillText(recipeLayout.lines[0],w/2,cardY+(isStory?114:110));
   }
 
   // 彩蛋與短評內嵌卡（稀有彩蛋金色微光，一般評語柔和月份底色，全程 measureText 不溢框）
   const eggBoxX=cardX+34,eggBoxW=cardW-68;
-  const eggBoxY=cardY+(twoLines?136:124);
-  const eggBoxH=isStory?(twoLines?122:132):(twoLines?116:126);
+  const eggBoxY=cardY+(twoLines?(isStory?156:150):(isStory?150:145));
+  const eggBoxH=isStory?(twoLines?122:126):(twoLines?120:124);
   g.save();
   rrect(g,eggBoxX,eggBoxY,eggBoxW,eggBoxH,10);
   if(EGG.rare){
@@ -1061,20 +993,28 @@ function renderPhoto(mode){
   const eggTwo=eggLayout.lines.length>1;
   g.fillStyle=EGG.rare?'#8a5a00':THEME.inkAccent;
   g.font=`800 ${headSize}px ${FONT_SANS}`;
-  g.fillText(headText,w/2,eggBoxY+(eggTwo?28:38));
+  g.fillText(headText,w/2,eggBoxY+Math.round(eggBoxH*(eggTwo?0.235:0.33)));
 
   g.fillStyle=EGG.rare?'#4a3504':'#1c483c';
   g.font=`600 ${eggLayout.fontSize}px ${FONT_SANS}`;
   if(eggTwo){
-    g.fillText(eggLayout.lines[0],w/2,eggBoxY+66);
-    g.fillText(eggLayout.lines[1],w/2,eggBoxY+96);
+    g.fillText(eggLayout.lines[0],w/2,eggBoxY+Math.round(eggBoxH*0.535));
+    g.fillText(eggLayout.lines[1],w/2,eggBoxY+Math.round(eggBoxH*0.775));
   }else if(eggLayout.lines.length===1){
-    g.fillText(eggLayout.lines[0],w/2,eggBoxY+84);
+    g.fillText(eggLayout.lines[0],w/2,eggBoxY+Math.round(eggBoxH*0.675));
   }
   g.restore();
 
-  g.fillStyle=THEME.inkAccent;g.font=`700 ${isStory?25:23}px ${FONT_SERIF}`;
-  g.fillText('TRY AT WILL · STICKER CALENDAR · @thuid_37th',w/2,cardY+cardH-(isStory?26:24));
+  const footerText=`TRY AT WILL · STICKER CALENDAR · @thuid_37th · No.${packId}`;
+  const footerMaxW=cardW-48;
+  let footerSize=isStory?23:22;
+  g.fillStyle=THEME.inkAccent;
+  g.font=`700 ${footerSize}px ${FONT_SERIF}`;
+  while(footerSize>15&&g.measureText(footerText).width>footerMaxW){
+    footerSize-=1;
+    g.font=`700 ${footerSize}px ${FONT_SERIF}`;
+  }
+  g.fillText(footerText,w/2,cardY+cardH-(twoLines?28:29));
 
   return c;
 }
@@ -1270,17 +1210,18 @@ $('metaBox').innerHTML=
   `<strong>#${mm} ${MONTH_ZH[month]}貼紙</strong>（${S0.n}） · 編號 No.${packId}<br>`+
   `作品配方｜${metaRecipe}${metaEggHtml}`;
 
-/* W7b 明確以 document.fonts.load() 載入三組展示字型並設 2 秒逾時 */
+/* W7b 明確以 document.fonts.load() 載入展示字型並設 2 秒逾時 */
 async function loadDisplayFonts(timeoutMs=2000){
   if(!document.fonts||!document.fonts.load)return true;
-  const monthWord=MONTH_FULL_EN[month]||'March';
   const eggChars=(EGG.title+EGG.text).slice(0,40);
+  const workChars=rawWorks.join('').slice(0,60);
   const jobs=[
-    document.fonts.load('700 48px "Noto Serif TC"','肆季月份貼紙作品配方走過開始意'),
-    document.fonts.load('700 40px "Cormorant Garamond"','TRYATWILL0123456789No.'),
-    document.fonts.load('italic 600 66px "Cormorant Garamond"','Tryatwill'),
-    document.fonts.load('400 140px "Great Vibes"',monthWord),
-    document.fonts.load('700 34px "Noto Sans TC"','東海工業設計學系作品配方等件隱藏彩蛋'+eggChars)
+    document.fonts.load('700 48px "Noto Serif TC"','一二三四五六七八九十月貼紙肆季走過開始意'),
+    document.fonts.load('700 40px "Cormorant Garamond"','TRYATWILLSTICKERCALENDAR@thuid_37th0123456789No.'),
+    document.fonts.load('400 30px "Noto Sans TC"','作品配方｜桌上的風景隨機混搭等件'+workChars),
+    document.fonts.load('600 24px "Noto Sans TC"','隱藏彩蛋'+eggChars),
+    document.fonts.load('700 34px "Noto Sans TC"','東海工業設計學系隱藏彩蛋'+eggChars),
+    document.fonts.load('800 28px "Noto Sans TC"','★隱藏彩蛋【】'+EGG.title)
   ];
   let settled=false;
   const allP=Promise.allSettled(jobs).then(()=>document.fonts.ready).then(()=>{settled=true}).catch(()=>{});
