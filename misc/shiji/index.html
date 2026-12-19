@@ -250,14 +250,134 @@ small,.note{font-size:13.5px;color:var(--ink-soft);line-height:1.6}
   color:rgba(28,72,60,.74);z-index:3;pointer-events:none;white-space:pre;
 }
 #adminBox{
-  position:fixed;left:16px;top:92px;z-index:5;width:316px;
-  padding:14px 16px;border-radius:2px;background:rgba(252,251,251,.96);
-  border:1.5px solid var(--teal-soft);box-shadow:4px 4px 0 var(--pink),8px 8px 0 rgba(60,128,120,.55);
-  font-size:14.5px;line-height:1.55;color:var(--ink);pointer-events:none;
+  position:fixed;left:16px;top:76px;z-index:8;
+  width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 96px);
+  display:flex;flex-direction:column;
+  border-radius:2px;background:rgba(252,251,251,.97);
+  border:1.5px solid var(--teal-soft);
+  box-shadow:5px 5px 0 var(--pink),10px 10px 0 rgba(60,128,120,.48);
+  font-size:13px;line-height:1.48;color:var(--ink);
+  pointer-events:auto;cursor:auto;user-select:text;-webkit-user-select:text;
+  overscroll-behavior:contain;
 }
 #adminBox[hidden]{display:none}
-#adminBox .ah{font-weight:700;color:var(--teal-deep);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(204,128,172,.45);padding-bottom:5px}
-#adminBox .abig{font-family:var(--serif);font-size:28px;font-weight:800;color:var(--teal-deep);line-height:1.15}
+#adminBox .ah{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 12px 8px;font-weight:800;color:var(--teal-deep);
+  border-bottom:1.5px solid rgba(204,128,172,.5);background:#f7f5f6;
+}
+#adminBox .ah-actions{display:flex;align-items:center;gap:6px}
+#adminBox .adm-rec{
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;font-weight:700;
+  padding:2px 6px;background:#eef5f3;border:1px solid var(--teal-soft);border-radius:2px;
+}
+#adminBox .adm-link{
+  font-size:11.5px;font-weight:700;color:var(--teal-deep);text-decoration:none;
+  padding:2px 6px;background:#fff;border:1px solid var(--teal-soft);border-radius:2px;
+}
+#adminBox .adm-link:hover{background:#eef5f3}
+#adminBox button{min-height:0;box-shadow:none;transform:none}
+#adminBox button:hover,#adminBox button:active{transform:none;box-shadow:none}
+#adminBox .adm-close{
+  border:1px solid var(--teal-deep);background:#fff;color:var(--teal-deep);
+  width:24px;height:24px;padding:0;border-radius:2px;font:inherit;font-size:15px;
+  font-weight:800;line-height:1;cursor:pointer;box-shadow:none;min-height:0;
+}
+#adminBox .adm-close:hover{background:var(--pink)}
+#adminBox .adm-tabs{
+  display:flex;gap:0;border-bottom:1px solid rgba(28,72,60,.16);background:#fff;
+}
+#adminBox .adm-tab{
+  flex:1;border:0;border-bottom:2.5px solid transparent;border-radius:0;
+  background:transparent;color:var(--ink-soft);padding:7px 8px;min-height:0;font:inherit;
+  font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:none;
+}
+#adminBox .adm-tab:hover{background:#f7f5f6;color:var(--teal-deep)}
+#adminBox .adm-tab[aria-selected="true"]{
+  color:var(--teal-deep);border-bottom-color:var(--pink-strong);background:#fff7fb;
+}
+#adminBox .adm-scroll{
+  overflow-y:auto;padding:11px 12px 13px;overscroll-behavior:contain;display:grid;gap:9px;
+}
+#adminBox .adm-hero{
+  background:#1c483c;color:#fcfbfb;padding:9px 11px;border-radius:2px;
+}
+#adminBox .adm-hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#adminBox .abig{font-family:var(--serif);font-size:28px;font-weight:800;color:#f8e882;line-height:1.1}
+#adminBox .abig small{font-family:var(--sans);font-size:13px;color:#fcfbfb;margin-left:4px;font-weight:700}
+#adminBox .adm-snap{
+  display:inline-block;margin-top:3px;font-size:11px;color:#dfebe8;
+}
+#adminBox .adm-sec{
+  border:1px solid rgba(28,72,60,.16);background:#fff;padding:8px 10px;border-radius:2px;
+}
+#adminBox .adm-sec-h{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  font-size:12.5px;font-weight:800;color:var(--teal-deep);margin-bottom:6px;
+}
+#adminBox .adm-pill{
+  font-size:11px;font-weight:700;padding:1px 6px;border-radius:2px;
+  border:1px solid var(--teal-soft);background:#eef5f3;color:var(--teal-deep);
+}
+#adminBox .adm-pill.tie{background:#fff4d1;border-color:#8a6800;color:#5c4400}
+#adminBox .adm-pill.rare{background:#fdeaf2;border-color:var(--pink-strong);color:#7a1f47}
+#adminBox .adm-bar{
+  display:grid;grid-template-columns:6.2em 1fr 5.6em;gap:6px;align-items:center;font-size:12px;margin:3px 0;
+}
+#adminBox .adm-track{height:8px;background:#e8eeec;border-radius:2px;overflow:hidden}
+#adminBox .adm-fill{display:block;height:100%;background:var(--c);width:var(--w,0%)}
+#adminBox .adm-mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+#adminBox .adm-formula{
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.45;
+  padding:5px 7px;background:#f4f1f3;border:1px solid rgba(28,72,60,.14);border-radius:2px;
+  overflow-x:auto;white-space:nowrap;
+}
+#adminBox .adm-kgrid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px;
+}
+#adminBox .adm-kcell{
+  border:1px solid rgba(28,72,60,.15);border-top:3px solid var(--kc,#287c70);
+  padding:4px 6px;border-radius:2px;background:#fcfbfb;
+}
+#adminBox .adm-kcell span{display:block;font-size:10.5px;color:var(--ink-soft)}
+#adminBox .adm-kcell b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--teal-deep)}
+#adminBox .adm-note{
+  margin-top:5px;padding:5px 7px;background:#f5f8f7;border-left:3px solid var(--teal);
+  font-size:11.5px;line-height:1.45;color:var(--ink);
+}
+#adminBox .adm-note.tie{background:#fff9e4;border-left-color:#b88600}
+#adminBox svg.adm-svg{width:100%;height:auto;display:block;margin-top:5px}
+#adminBox table.adm-tbl{
+  width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px;
+}
+#adminBox table.adm-tbl th,#adminBox table.adm-tbl td{
+  border-bottom:1px solid rgba(28,72,60,.13);padding:4px 4px;text-align:left;vertical-align:top;
+}
+#adminBox table.adm-tbl th{font-weight:800;color:var(--teal-deep);background:#f3f6f5;white-space:nowrap}
+#adminBox table.adm-tbl td.num,#adminBox table.adm-tbl th.num{text-align:right;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+#adminBox table.adm-tbl tr.active-row td,#adminBox table.adm-tbl tr.active-row th{background:#fff9e4}
+#adminBox details.adm-det{margin-top:6px;border:1px solid rgba(28,72,60,.14);border-radius:2px;background:#fcfbfb}
+#adminBox details.adm-det > summary{
+  list-style:none;cursor:pointer;padding:5px 8px;font-size:11.5px;font-weight:700;color:var(--teal-deep);
+}
+#adminBox details.adm-det > summary::-webkit-details-marker{display:none}
+#adminBox details.adm-det > summary::before{content:"▸ ";font-size:11px}
+#adminBox details.adm-det[open] > summary::before{content:"▾ "}
+#adminBox .adm-det-body{padding:0 7px 7px;overflow-x:auto}
+#adminBox .adm-egg-tier{
+  display:grid;grid-template-columns:1.8em 1fr auto;gap:6px;align-items:start;
+  padding:4px 6px;border-bottom:1px solid rgba(28,72,60,.1);font-size:11.5px;
+}
+#adminBox .adm-egg-tier.hit{background:#fff6fa;border-left:3px solid var(--pink-strong);font-weight:700}
+#adminBox .adm-egg-tier.miss{opacity:.68}
+#adminBox .adm-btn-sm{
+  font:inherit;font-size:11.5px;font-weight:700;padding:3px 9px;min-height:0;line-height:1.25;cursor:pointer;
+  border:1px solid var(--teal-deep);background:#fff;color:var(--teal-deep);border-radius:2px;box-shadow:none;white-space:nowrap;
+}
+#adminBox .adm-btn-sm:hover{background:#eef5f3}
+#adminBox .adm-btn-sm:focus-visible,#adminBox .adm-tab:focus-visible,#adminBox .adm-close:focus-visible{
+  outline:2.5px solid var(--teal-deep);outline-offset:1px;
+}
 
 /* ===== 結果面板（放大核心焦點＋月份動態色系連動＋單條100%比例條） ===== */
 #result{
@@ -517,10 +637,22 @@ body.kiosk-mode #dl,body.kiosk-mode a.back{display:none!important}
   <canvas id="stage" aria-label="肆季液壓月份貼紙互動舞台"></canvas>
   <video id="cam" playsinline muted aria-hidden="true"></video>
 
-  <div id="adminBox" hidden role="status" aria-live="polite">
-    <div class="ah"><span>後台即時試算（M 切換）</span><span id="admRec">0 筆</span></div>
-    <div id="admBody">壓台上還沒有作品</div>
-  </div>
+  <aside id="adminBox" hidden aria-label="後台運算邏輯解析">
+    <div class="ah">
+      <span>後台運算解析（M 切換）</span>
+      <div class="ah-actions">
+        <span class="adm-rec" id="admRec">0 筆</span>
+        <a class="adm-link" href="作品向量圖.html" target="_blank" rel="noopener">↗ 試算台</a>
+        <button type="button" class="adm-close" id="admClose" aria-label="關閉後台運算面板">×</button>
+      </div>
+    </div>
+    <div class="adm-tabs" role="tablist" aria-label="後台分頁">
+      <button type="button" class="adm-tab" role="tab" data-adm-tab="calc" aria-selected="true">運算</button>
+      <button type="button" class="adm-tab" role="tab" data-adm-tab="dist" aria-selected="false">分佈</button>
+      <button type="button" class="adm-tab" role="tab" data-adm-tab="egg" aria-selected="false">彩蛋</button>
+    </div>
+    <div class="adm-scroll" id="admBody">壓台上還沒有作品</div>
+  </aside>
 
   <aside id="result" hidden aria-label="月份貼紙結果">
     <div class="rid">
@@ -2265,6 +2397,356 @@ function evalEasterEgg(r){
   const d=defs[h%Math.max(1,defs.length)]||{code:'d1',title:'肆意混搭師',text:'這組配方很有個人氣味，轉頭去 ID102 摸摸看本尊吧',rare:false};
   return{code:d.code,title:d.title,text:d.text,rare:!!d.rare};
 }
+/* ===== 後台運算解析面板（M 切換：運算 / 分佈 / 彩蛋） ===== */
+let adminTab='calc',lastAdminSig='',adminDetailOpen=false;
+const admEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const admFmt=n=>Number(n).toLocaleString('en-US');
+const ADM_TXT_COL={Q:'#b83d78',O:'#1f685d',E:'#8a6800',S:'#1d6c92'};
+const ADM_BAR_FG={Q:'#ffffff',O:'#ffffff',E:'#2c2404',S:'#111111'};
+function decodeScoreKey(k){
+  return{N:Math.floor(k/1e7),purityPct:Math.floor((k%1e7)/1e3)/10,hPart:k%1e3};
+}
+function fmtCutKey(k){
+  if(k===null||k===undefined||!isFinite(k))return'—';
+  const d=decodeScoreKey(k);
+  return`${d.N}件・${d.purityPct.toFixed(1)}%`;
+}
+function evalSelDetail(items){
+  let N=0,hs=0;const byS={Q:0,O:0,E:0,S:0},first={};
+  const traceItems=(items||[]).map((it,i)=>{
+    N+=it.n;byS[it.w.s]+=it.n;
+    const hContrib=it.n*it.w.h;
+    hs+=hContrib;
+    if(first[it.w.s]===undefined)first[it.w.s]=i;
+    return{order:i,w:it.w,n:it.n,h:it.w.h,hContrib};
+  });
+  if(!N)return null;
+  let season=null;
+  KEYS.forEach(k=>{
+    if(!byS[k])return;
+    if(season===null||byS[k]>byS[season]||(byS[k]===byS[season]&&first[k]<first[season]))season=k;
+  });
+  const maxCnt=byS[season];
+  const tiedKeys=KEYS.filter(k=>byS[k]===maxCnt);
+  const purity=maxCnt/N;
+  const partN=N*1e7;
+  const purityScaled=Math.round(purity*1000);
+  const partP=purityScaled*1e3;
+  const hsFrac=hs%1;
+  const partH=Math.floor(hsFrac*999);
+  const key=partN+partP+partH;
+  return{N,byS,first,season,maxCnt,tiedKeys,purity,hs,hsFrac,partN,purityScaled,partP,partH,key,traceItems};
+}
+function histStatsOf(k){
+  const a=hist[k]||[];
+  const sorted=[...a].sort((x,y)=>x-y);
+  const hn=sorted.length;
+  const p33Key=hn?sorted[Math.min(hn-1,Math.floor(hn/3))]:null;
+  const p67Key=hn?sorted[Math.min(hn-1,Math.floor(2*hn/3))]:null;
+  const buckets=[0,0,0],byN={};
+  if(hn){
+    const freq=new Map();
+    for(const v of sorted)freq.set(v,(freq.get(v)||0)+1);
+    let less=0;
+    for(const [val,cnt] of freq){
+      const f=(less+0.5*cnt)/hn;
+      const idx=f<1/3?0:f<2/3?1:2;
+      buckets[idx]+=cnt;
+      const dn=Math.floor(val/1e7);
+      if(!byN[dn])byN[dn]=[0,0,0];
+      byN[dn][idx]+=cnt;
+      less+=cnt;
+    }
+  }
+  return{k,hn,p33Key,p67Key,buckets,byN};
+}
+function evalEasterEggTrace(r){
+  const countsById=new Map(),nameById=new Map(),uniqueIds=new Set();
+  (r.items||[]).forEach(it=>{
+    const raw=it.w&&it.w.file?String(it.w.file):'';
+    const cid=QR_ID_MAP[raw]||raw;
+    if(!cid)return;
+    countsById.set(cid,(countsById.get(cid)||0)+it.n);
+    if(!nameById.has(cid))nameById.set(cid,it.w.name||'');
+    uniqueIds.add(cid);
+  });
+  let hitTier=0,hitCode='',hitTitle='',hitReason='',hitRare=false;
+  const tiers=[];
+  // 1. friend_squads
+  const squads=Array.isArray(EASTER_EGGS.friend_squads)?EASTER_EGGS.friend_squads:[];
+  let sqMsg=`共 ${squads.length} 組`;
+  for(const sq of squads){
+    if(!sq||!Array.isArray(sq.ids)||!sq.ids.length)continue;
+    const matched=sq.ids.filter(id=>uniqueIds.has(id)).length;
+    if(sq.ssrMatch&&matched>=sq.ssrMatch){
+      hitTier=1;hitCode=`${sq.code}_ssr`;hitTitle=sq.ssrTitle||sq.title;hitRare=sq.rare!==false;
+      hitReason=`SSR 命中 ${sq.code}（${matched}/${sq.ssrMatch}）`;sqMsg=hitReason;break;
+    }
+  }
+  if(!hitTier){
+    for(const sq of squads){
+      if(!sq||!Array.isArray(sq.ids)||!sq.ids.length)continue;
+      const matched=sq.ids.filter(id=>uniqueIds.has(id)).length;
+      if(matched>=(sq.minMatch||2)){
+        hitTier=1;hitCode=sq.code;hitTitle=sq.title;hitRare=sq.rare!==false;
+        hitReason=`命中 ${sq.code}（${matched}/${sq.minMatch||2}）`;sqMsg=hitReason;break;
+      }
+    }
+  }
+  tiers.push({n:1,label:'好友組 friend_squads',status:hitTier===1?hitReason:sqMsg});
+  // 2. single_obsession
+  let s2Msg='無單品達 min';
+  for(const rule of (EASTER_EGGS.single_obsession||[])){
+    const cnt=countsById.get(rule.id)||0;
+    if(cnt>=(rule.min||3)){
+      s2Msg=`${rule.id}《${nameById.get(rule.id)||''}》×${cnt} ≥ ${rule.min||3}`;
+      if(!hitTier){hitTier=2;hitCode=rule.code;hitTitle=rule.title;hitRare=!!rule.rare;hitReason=s2Msg;}
+      break;
+    }
+  }
+  tiers.push({n:2,label:'單品執念 single_obsession',status:s2Msg});
+  // 3. generic_obsession
+  let bestId='',bestCnt=0;countsById.forEach((cnt,cid)=>{if(cnt>bestCnt){bestCnt=cnt;bestId=cid}});
+  const gen=EASTER_EGGS.generic_obsession;
+  let s3Msg=gen?`最高同品 ${bestCnt}/${gen.min||3}`:'未設定';
+  if(gen&&bestCnt>=(gen.min||3)){
+    s3Msg=`《${nameById.get(bestId)||bestId}》×${bestCnt} ≥ ${gen.min||3}`;
+    if(!hitTier){hitTier=3;hitCode=gen.code||'sp3';hitTitle=gen.title;hitRare=!!gen.rare;hitReason=s3Msg;}
+  }
+  tiers.push({n:3,label:'通用單推 generic_obsession',status:s3Msg});
+  // 4. eq4
+  const beh=EASTER_EGGS.behaviors||{};
+  const isEq4=!!(beh.eq4&&r.N>=4&&r.byS&&r.byS.Q>0&&r.byS.Q===r.byS.O&&r.byS.O===r.byS.E&&r.byS.E===r.byS.S);
+  const s4Msg=isEq4?`四類各 ${r.byS.Q} 件（1:1:1:1）`:`目前 ${KEYS.map(k=>r.byS[k]).join(':')}`;
+  if(isEq4&&!hitTier){hitTier=4;hitCode='eq4';hitTitle=beh.eq4.title;hitRare=!!beh.eq4.rare;hitReason=s4Msg;}
+  tiers.push({n:4,label:'四類平衡 eq4',status:s4Msg});
+  // 5. theme_universes
+  let s5Msg='未達任一主題門檻';
+  for(const u of (EASTER_EGGS.theme_universes||[])){
+    if(!u||!Array.isArray(u.ids))continue;
+    const matched=u.ids.filter(id=>uniqueIds.has(id)).length;
+    if(matched>=(u.min||2)){
+      s5Msg=`${u.code}《${u.title}》（${matched}/${u.min||2}）`;
+      if(!hitTier){hitTier=5;hitCode=u.code;hitTitle=u.title;hitRare=!!u.rare;hitReason=s5Msg;}
+      break;
+    }
+  }
+  tiers.push({n:5,label:'主題宇宙 theme_universes',status:s5Msg});
+  // 6. behaviors
+  let s6Msg='未觸發行為規則';
+  if(beh.mn1&&r.N===1){s6Msg='N=1 → mn1';if(!hitTier){hitTier=6;hitCode='mn1';hitTitle=beh.mn1.title;hitRare=!!beh.mn1.rare;hitReason=s6Msg;}}
+  else if(beh.bf8&&r.N>=8){s6Msg=`N=${r.N} ≥ 8 → bf8`;if(!hitTier){hitTier=6;hitCode='bf8';hitTitle=beh.bf8.title;hitRare=!!beh.bf8.rare;hitReason=s6Msg;}}
+  else if(beh['p'+r.season]&&r.N>=2&&r.byS&&r.byS[r.season]===r.N){
+    s6Msg=`純類 ${r.season}（N=${r.N}）→ p${r.season}`;
+    if(!hitTier){hitTier=6;hitCode='p'+r.season;hitTitle=beh['p'+r.season].title;hitRare=!!beh['p'+r.season].rare;hitReason=s6Msg;}
+  }
+  tiers.push({n:6,label:'行為規則 mn1/bf8/純類',status:s6Msg});
+  // 7. defaults
+  const defs=EASTER_EGGS.defaults||[];
+  const pid=String(r.packId||String(realRecorded+1).padStart(4,'0'));
+  const seedStr=pid+'|'+[...countsById.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>k+'_'+v).join('.');
+  let hh=0;for(let i=0;i<seedStr.length;i++)hh=((hh*31)+seedStr.charCodeAt(i))>>>0;
+  const dIdx=hh%Math.max(1,defs.length);
+  const defRule=defs[dIdx]||{code:'d1',title:'肆意混搭師',rare:false};
+  const s7Msg=`hash=${hh} % ${Math.max(1,defs.length)} → ${defRule.code}`;
+  if(!hitTier){hitTier=7;hitCode=defRule.code;hitTitle=defRule.title;hitRare=!!defRule.rare;hitReason=s7Msg;}
+  tiers.push({n:7,label:'預設保底 defaults',status:s7Msg});
+  return{hitTier,hitCode,hitTitle,hitReason,hitRare,tiers,isPreview:!r.packId};
+}
+function drawAdminRankBar(season,f,idx,m,p33Key,p67Key){
+  const S=STY[season],W=416,H=78,ML=12,MR=12,PW=W-ML-MR,BY=26,BH=22;
+  const xOf=v=>ML+Math.max(0,Math.min(1,v))*PW;
+  const mx=xOf(f),p33x=xOf(1/3),p67x=xOf(2/3);
+  const cols=S.k==='Q'?['#f3b8d4','#b83d78','#8a2454']:S.k==='O'?['#9cd0c7','#287c70','#16473f']:S.k==='E'?['#f5e48d','#e5c324','#8a6800']:['#a8d4ea','#59a9ce','#1d5c7c'];
+  const fgs=S.k==='E'?['#2c2404','#2c2404','#ffffff']:['#1c483c',ADM_BAR_FG[season],'#ffffff'];
+  return`<svg class="adm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="百分位排名 ${(f*100).toFixed(1)}%，落入 ${m} 月">
+    <rect x="${ML}" y="${BY}" width="${PW/3}" height="${BH}" fill="${cols[0]}" fill-opacity="${idx===0?1:.45}" stroke="#fff" stroke-width="1"/>
+    <rect x="${p33x}" y="${BY}" width="${PW/3}" height="${BH}" fill="${cols[1]}" fill-opacity="${idx===1?1:.45}" stroke="#fff" stroke-width="1"/>
+    <rect x="${p67x}" y="${BY}" width="${PW/3}" height="${BH}" fill="${cols[2]}" fill-opacity="${idx===2?1:.45}" stroke="#fff" stroke-width="1"/>
+    <text x="${ML+PW/6}" y="${BY+BH/2+0.5}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="${fgs[0]}">${S.m[0]}月</text>
+    <text x="${ML+PW/2}" y="${BY+BH/2+0.5}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="${fgs[1]}">${S.m[1]}月</text>
+    <text x="${ML+PW*5/6}" y="${BY+BH/2+0.5}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="${fgs[2]}">${S.m[2]}月</text>
+    <line x1="${p33x}" y1="${BY-4}" x2="${p33x}" y2="${BY+BH+11}" stroke="#1c483c" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+    <line x1="${p67x}" y1="${BY-4}" x2="${p67x}" y2="${BY+BH+11}" stroke="#1c483c" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+    <text x="${p33x}" y="${BY+BH+22}" text-anchor="middle" font-size="9.5" font-family="ui-monospace,Consolas,monospace" fill="#1c483c">P33 ${admEsc(fmtCutKey(p33Key))}</text>
+    <text x="${p67x}" y="${BY+BH+22}" text-anchor="middle" font-size="9.5" font-family="ui-monospace,Consolas,monospace" fill="#1c483c">P67 ${admEsc(fmtCutKey(p67Key))}</text>
+    <line x1="${mx}" y1="${BY-10}" x2="${mx}" y2="${BY+2}" stroke="#1c483c" stroke-width="2.2"/>
+    <line x1="${mx}" y1="${BY+BH-2}" x2="${mx}" y2="${BY+BH+5}" stroke="#1c483c" stroke-width="2.2"/>
+    <polygon points="${mx},${BY-1} ${mx-5},${BY-9} ${mx+5},${BY-9}" fill="#b83d78" stroke="#1c483c" stroke-width="1"/>
+    <text x="${Math.max(48,Math.min(W-48,mx))}" y="9" text-anchor="middle" font-size="10.5" font-weight="800" font-family="ui-monospace,Consolas,monospace" fill="#1c483c">${(f*100).toFixed(1)}% → ${m}月</text>
+  </svg>`;
+}
+function renderAdminBox(r,force){
+  if(!adminOn)return;
+  const itemsSig=(r&&r.items)?r.items.map(it=>`${it.w.idx}x${it.n}`).join(','):'';
+  const sig=`${phase}|${adminTab}|${realRecorded}|${r&&r.N?`${r.key}:${r.m}:${r.hn}:${r.packId||''}:${r.egg?r.egg.code:''}`:'empty'}|${itemsSig}|${adminDetailOpen?1:0}`;
+  if(!force&&sig===lastAdminSig)return;
+  lastAdminSig=sig;
+  $('admRec').textContent=`已記錄 ${realRecorded} 筆`;
+  document.querySelectorAll('#adminBox .adm-tab').forEach(b=>{
+    b.setAttribute('aria-selected',String(b.dataset.admTab===adminTab));
+  });
+  const body=$('admBody');
+  if(adminTab==='dist'){
+    const actS=r&&r.N?r.season:'Q';
+    const rows=KEYS.map(k=>{
+      const S=STY[k],st=histStatsOf(k),tot=st.hn||1;
+      const p0=(st.buckets[0]/tot*100).toFixed(0),p1=(st.buckets[1]/tot*100).toFixed(0),p2=(st.buckets[2]/tot*100).toFixed(0);
+      return`<tr class="${k===actS?'active-row':''}">
+        <th scope="row" style="color:${ADM_TXT_COL[k]}">${S.season}·${S.short}${k===actS?'◄':''}</th>
+        <td class="num">${st.hn}</td>
+        <td class="adm-mono">${admEsc(fmtCutKey(st.p33Key))}</td>
+        <td class="adm-mono">${admEsc(fmtCutKey(st.p67Key))}</td>
+        <td class="adm-mono">${p0}/${p1}/${p2}%</td>
+      </tr>`;
+    }).join('');
+    const ast=histStatsOf(actS),AS=STY[actS];
+    const ns=Object.keys(ast.byN).map(Number).sort((a,b)=>a-b);
+    const nRows=ns.map(n=>{
+      const [b0,b1,b2]=ast.byN[n];const tot=b0+b1+b2||1;
+      return`<tr class="${r&&r.N===n?'active-row':''}">
+        <th scope="row">${n} 件${r&&r.N===n?'◄':''}</th>
+        <td class="num">${tot}</td>
+        <td class="num">${Math.round(b0/tot*100)}%</td>
+        <td class="num">${Math.round(b1/tot*100)}%</td>
+        <td class="num">${Math.round(b2/tot*100)}%</td>
+      </tr>`;
+    }).join('');
+    body.innerHTML=`
+      <div class="adm-sec">
+        <div class="adm-sec-h"><span>四季歷史池（上限 ${CFG.HIST_MAX} 筆/季）</span><button type="button" class="adm-btn-sm" id="admCopyHist">複製 JSON</button></div>
+        <table class="adm-tbl">
+          <thead><tr><th>季/類</th><th class="num">筆數</th><th>P33</th><th>P67</th><th>月分布</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="adm-sec">
+        <div class="adm-sec-h"><span>${AS.season}季各件數落點</span><span class="adm-pill">${AS.m.join(' / ')} 月</span></div>
+        <table class="adm-tbl">
+          <thead><tr><th>件數</th><th class="num">筆數</th><th class="num">${AS.m[0]}月</th><th class="num">${AS.m[1]}月</th><th class="num">${AS.m[2]}月</th></tr></thead>
+          <tbody>${nRows||'<tr><td colspan="5">尚無資料</td></tr>'}</tbody>
+        </table>
+        <div class="adm-note" id="admCopyNote">來源：localStorage['shiji-hist-v2']（預設 rng32:20261223 補滿 4000 筆）。如需模擬大量壓下請開右上「試算台」。</div>
+      </div>`;
+    const copyBtn=$('admCopyHist');
+    if(copyBtn)copyBtn.addEventListener('click',()=>{
+      const payload=JSON.stringify({Q:hist.Q,O:hist.O,E:hist.E,S:hist.S,rec:realRecorded});
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(payload).then(()=>{$('admCopyNote').textContent='已複製歷史紀錄 JSON 到剪貼簿！'}).catch(()=>{$('admCopyNote').textContent='剪貼簿權限被擋，請在主控台讀取 hist。'});
+      }else{
+        $('admCopyNote').textContent='目前環境不支援自動複製，請開 DevTools 讀取 hist。';
+      }
+    });
+    return;
+  }
+  if(!r||!r.N){
+    body.innerHTML=`<div class="adm-sec">壓台上還沒有作品。把作品拖進承壓台（或按 <code>G</code> 隨機壓包），這裡會即時拆解向量計數、三段 <code>key</code>、排名切點與彩蛋優先級。</div>`;
+    return;
+  }
+  const ev=evalSelDetail(r.items);
+  if(adminTab==='egg'){
+    const tr=evalEasterEggTrace(r);
+    const tierRows=tr.tiers.map(t=>{
+      const hit=t.n===tr.hitTier;
+      return`<div class="adm-egg-tier ${hit?'hit':'miss'}">
+        <span class="adm-mono">${hit?'★':t.n+'.'}</span>
+        <span>${admEsc(t.label)}<br><small style="color:var(--ink-soft);font-weight:500">${admEsc(t.status)}</small></span>
+        <span>${hit?'命中':'跳過'}</span>
+      </div>`;
+    }).join('');
+    body.innerHTML=`
+      <div class="adm-hero">
+        <div class="adm-hero-top">
+          <div class="abig" style="font-size:21px">${admEsc(tr.hitTitle)}</div>
+          <span class="adm-pill${tr.hitRare?' rare':''}">${admEsc(tr.hitCode)}${tr.hitRare?'・稀有':''}</span>
+        </div>
+        <span class="adm-snap">${tr.isPreview?'預覽模式（壓合後依實際 packId 鎖定）':'已壓合鎖定｜packId #'+admEsc(r.packId)}｜${admEsc(tr.hitReason)}</span>
+      </div>
+      <div class="adm-sec">
+        <div class="adm-sec-h"><span>彩蛋 7 層優先序檢查</span><span class="adm-pill">第 ${tr.hitTier} 層勝出</span></div>
+        ${tierRows}
+      </div>`;
+    return;
+  }
+  // Tab: calc
+  const S0=STY[ev.season];
+  const isTie=ev.tiedKeys.length>1;
+  const a=hist[ev.season]||[];
+  let less=0,eq=0,gr=0;
+  for(const k of a){if(k<ev.key)less++;else if(k===ev.key)eq++;else gr++}
+  const sorted=[...a].sort((x,y)=>x-y);
+  const p33Key=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length/3))]:null;
+  const p67Key=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(2*sorted.length/3))]:null;
+  const snapNote=phase!=='collect'
+    ?`壓合快照：參考 ${r.hn} 筆（歷史池現已含此筆，共 ${a.length} 筆）`
+    :`即時試算：參考 ${r.hn} 筆（尚未寫入歷史池）`;
+  const bars=KEYS.map(k=>{
+    const cnt=ev.byS[k],pct=cnt/ev.N*100;
+    const fIdx=ev.first[k];
+    const win=k===ev.season?'★':'';
+    return`<div class="adm-bar">
+      <span style="color:${ADM_TXT_COL[k]};font-weight:700">${k} ${STY[k].short}${win}</span>
+      <span class="adm-track"><span class="adm-fill" style="--c:${STY[k].c};--w:${pct.toFixed(1)}%"></span></span>
+      <span class="adm-mono" style="text-align:right">${cnt}件${fIdx!==undefined?' #'+String(fIdx+1):''}</span>
+    </div>`;
+  }).join('');
+  const tieNote=isTie
+    ?`平手決勝：${ev.tiedKeys.map(k=>`${STY[k].short}(#${ev.first[k]+1})`).join(' ＝ ')} → 先放者 <b>${S0.short}</b> 勝出`
+    :`直接勝出：${S0.short} 票數最多（占比 ${(ev.purity*100).toFixed(1)}%）`;
+  const itemRows=ev.traceItems.map(it=>`<tr>
+    <th scope="row" class="adm-mono">#${it.order+1}</th>
+    <td>${admEsc(it.w.name)}</td>
+    <td style="color:${ADM_TXT_COL[it.w.s]};font-weight:700">${it.w.s}</td>
+    <td class="num">${it.n}</td>
+    <td class="num">${it.h.toFixed(4)}</td>
+    <td class="num">${it.hContrib.toFixed(4)}</td>
+  </tr>`).join('');
+  body.innerHTML=`
+    <div class="adm-hero">
+      <div class="adm-hero-top">
+        <div class="abig">${r.m}<small>月貼紙（${S0.season}季・${S0.short}）</small></div>
+        <span class="adm-mono" style="color:#f8e882;font-weight:800">${(r.f*100).toFixed(1)}%</span>
+      </div>
+      <span class="adm-snap">${snapNote}</span>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-h"><span>① 季節判定（向量計數）</span><span class="adm-pill${isTie?' tie':''}">${isTie?'平手決勝':'無平手'}</span></div>
+      ${bars}
+      <div class="adm-note${isTie?' tie':''}">${tieNote}</div>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-h"><span>② 三段分數 <code>key</code></span><span class="adm-mono" style="font-weight:800">${admFmt(ev.key)}</span></div>
+      <div class="adm-formula">N×10⁷ + round(purity×1000)×10³ + floor((Σn·h mod 1)×999)</div>
+      <div class="adm-kgrid">
+        <div class="adm-kcell" style="--kc:#287c70"><span>件數 N=${ev.N}</span><b>${admFmt(ev.partN)}</b></div>
+        <div class="adm-kcell" style="--kc:#cc4d88"><span>純度 ${ev.purityScaled}/1000</span><b>${admFmt(ev.partP)}</b></div>
+        <div class="adm-kcell" style="--kc:#1d6c92"><span>尾數 mod1=${ev.hsFrac.toFixed(3)}</span><b>${ev.partH}</b></div>
+      </div>
+      <details class="adm-det" id="admItemDet"${adminDetailOpen?' open':''}>
+        <summary>壓台明細與 hᵢ 雜湊（${ev.traceItems.length} 種 / ${ev.N} 件）</summary>
+        <div class="adm-det-body">
+          <table class="adm-tbl">
+            <thead><tr><th>序</th><th>作品</th><th>類</th><th class="num">n</th><th class="num">hᵢ</th><th class="num">n·hᵢ</th></tr></thead>
+            <tbody>${itemRows}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-h"><span>③ 歷史排名與切點</span><span class="adm-pill">${S0.m.join('／')} 月</span></div>
+      <div class="adm-formula">現池比對：(${less} + 0.5×${eq}) / ${a.length}（大於 ${gr} 筆）</div>
+      ${drawAdminRankBar(ev.season,r.f,r.idx,r.m,p33Key,p67Key)}
+    </div>`;
+  const det=$('admItemDet');
+  if(det)det.addEventListener('toggle',()=>{adminDetailOpen=det.open});
+}
+$('admClose').addEventListener('click',()=>{adminOn=false;$('adminBox').hidden=true});
+document.querySelectorAll('#adminBox .adm-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    adminTab=btn.dataset.admTab;
+    renderAdminBox(phase==='collect'?calcPress():curResult,true);
+  });
+});
 let lastQrUrl='',lastLocalShareHref='';
 function buildShareQuery(r){
   const mm=String(r.m).padStart(2,'0');
@@ -3882,16 +4364,7 @@ function drawGame(t,now){
   }
 
   if(adminOn){
-    $('admRec').textContent=`已記錄 ${realRecorded} 筆`;
-    const r=phase==='collect'?pressInfo:curResult;
-    if(!r||!r.N){
-      $('admBody').textContent='壓台上還沒有作品';
-    }else{
-      const S0=STY[r.season];
-      $('admBody').innerHTML=`<div class="abig">${r.m} 月貼紙（${S0.season}季）</div>`+
-        `主類｜${S0.n}（占比 ${Math.round(r.purity*100)}%）<br>`+
-        `件數｜${r.N} 件　排名位置｜${Math.round(r.f*100)}%（${r.hn} 筆）`;
-    }
+    renderAdminBox(phase==='collect'?pressInfo:curResult,false);
   }
 }
 
@@ -4141,7 +4614,7 @@ function releaseMouse(){
   if(h){h.fist=false;h.seen=performance.now()}
 }
 addEventListener('pointermove',e=>{
-  pointerOverUi=!!(e.target&&e.target.closest&&e.target.closest('#result,#calib,#intro,.top-tools'));
+  pointerOverUi=!!(e.target&&e.target.closest&&e.target.closest('#result,#calib,#intro,#adminBox,.top-tools'));
   if(!introOn&&!calibOn)mouseHand(e);
 });
 cv.addEventListener('pointerdown',e=>{
@@ -4169,7 +4642,7 @@ addEventListener('keydown',e=>{
   if(introOn)return;
   if(k==='v'&&adminMod)showVideo=!showVideo;
   else if(k==='c'&&adminMod)toggleCalib(!calibOn);
-  else if(k==='m'&&adminMod){adminOn=!adminOn;$('adminBox').hidden=!adminOn}
+  else if(k==='m'&&adminMod){adminOn=!adminOn;$('adminBox').hidden=!adminOn;if(adminOn)renderAdminBox(phase==='collect'?calcPress():curResult,true)}
   else if(k==='n'&&phase==='collect')regenerateAllWorks(true);
   else if(k==='r')restart();
   else if(k==='g'&&adminMod)randomTestPack();

@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>壓月份貼紙・後台運算邏輯與向量分析</title>
+<style>
+:root{
+  --bg:#f7f5f6;
+  --paper:#fcfbfb;
+  --ink:#1c483c;
+  --ink-soft:#44625b;
+  --teal:#287c70;
+  --teal-soft:#3c8078;
+  --pink:#f0b4d0;
+  --pink-deep:#cc80ac;
+  --pink-strong:#b83d78;
+  --yellow-glow:#fcf8b0;
+  --line:rgba(28,72,60,.16);
+  --shadow:4px 4px 0 var(--pink),8px 8px 0 rgba(60,128,120,.38);
+  --shadow-sm:2px 2px 0 var(--pink),4px 4px 0 rgba(60,128,120,.26);
+  --serif:"Cormorant Garamond","Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--sans);
+  line-height:1.5;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 8% 4%, rgba(76,136,132,.14) 0%, transparent 34%),
+    radial-gradient(circle at 92% 4%, rgba(252,248,176,.55) 0%, transparent 32%),
+    radial-gradient(circle at 90% 96%, rgba(240,180,208,.28) 0%, transparent 38%);
+}
+header{
+  padding:18px 24px 12px;
+  border-bottom:1.5px solid var(--line);
+  background:rgba(252,251,251,.84);
+}
+.hdr-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  flex-wrap:wrap;
+  max-width:1520px;
+  margin-inline:auto;
+}
+h1{
+  margin:0;
+  font-family:var(--serif);
+  font-size:clamp(26px,2.4vw,34px);
+  line-height:1.15;
+  letter-spacing:.02em;
+}
+.sub{
+  margin:5px 0 0;
+  color:var(--ink-soft);
+  font-size:14.5px;
+  max-width:74ch;
+}
+.hdr-controls{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.toggle-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 12px;
+  background:#fff;
+  border:1.5px solid var(--teal-soft);
+  border-radius:2px;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:var(--shadow-sm);
+}
+.toggle-pill input{width:16px;height:16px;accent-color:var(--teal);margin:0}
+.pool-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  font-size:12.5px;
+  font-weight:700;
+  background:#eef5f3;
+  border:1.5px solid var(--teal-soft);
+  color:var(--ink);
+  border-radius:2px;
+}
+.pool-badge.live{background:#fff3f8;border-color:var(--pink-strong);color:#6d1d44}
+.hdr-link{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 12px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--ink);
+  background:#fff;
+  border:1.5px solid var(--teal-soft);
+  border-radius:2px;
+  text-decoration:none;
+  box-shadow:var(--shadow-sm);
+}
+.hdr-link:hover{background:#eef5f3}
+.hdr-link:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.table-wrapper:focus-visible{
+  outline:3px solid var(--ink);
+  outline-offset:2px;
+}
+
+main.wrap{
+  max-width:1520px;
+  margin-inline:auto;
+  display:grid;
+  grid-template-columns:minmax(340px,420px) minmax(0,1fr);
+  gap:22px;
+  padding:18px 24px 48px;
+  align-items:start;
+}
+.left{
+  position:sticky;
+  top:14px;
+  display:grid;
+  gap:14px;
+}
+.right{
+  display:grid;
+  gap:18px;
+  min-width:0;
+}
+.card{
+  background:var(--paper);
+  border:1.5px solid var(--teal-soft);
+  border-radius:2px;
+  padding:14px 16px;
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  border-bottom:1px solid rgba(204,128,172,.45);
+  padding-bottom:7px;
+  margin-bottom:10px;
+}
+.card-title{
+  margin:0;
+  font-size:16px;
+  font-weight:800;
+  color:var(--ink);
+}
+.card-kicker{
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink-soft);
+  font-family:var(--mono);
+}
+
+/* 結論卡 */
+.verdict{
+  background:#1c483c;
+  color:#fcfbfb;
+  border:1.5px solid #1c483c;
+  border-radius:2px;
+  padding:14px 16px;
+  box-shadow:var(--shadow);
+}
+.verdict-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.big{
+  font-family:var(--serif);
+  font-size:52px;
+  font-weight:700;
+  color:#f8e882;
+  line-height:1;
+}
+.big small{
+  font-family:var(--sans);
+  font-size:18px;
+  font-weight:700;
+  color:#fcfbfb;
+  margin-left:6px;
+}
+.verdict-meta{
+  font-size:13.5px;
+  line-height:1.55;
+  text-align:right;
+  color:#e8f1ee;
+}
+.verdict-empty{
+  font-size:14.5px;
+  color:#e8f1ee;
+}
+.season-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 8px;
+  border-radius:2px;
+  background:var(--c,#287c70);
+  color:var(--fg,#fff);
+  font-size:12.5px;
+  font-weight:800;
+}
+.wheel-wrap{margin:6px 0 4px}
+.wheel-wrap svg{width:100%;max-width:236px;height:auto;display:block;margin-inline:auto}
+.bars{display:grid;gap:6px;margin-top:8px}
+.bar{
+  display:grid;
+  grid-template-columns:8.2em 1fr 4.4em;
+  gap:8px;
+  align-items:center;
+  font-size:12.5px;
+}
+.bar-lbl{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.swatch{
+  width:9px;
+  height:9px;
+  border-radius:1px;
+  background:var(--c);
+  flex:none;
+  border:1px solid rgba(0,0,0,.22);
+}
+.bar-track{
+  height:10px;
+  background:rgba(255,255,255,.16);
+  border-radius:2px;
+  overflow:hidden;
+}
+.bar-fill{
+  display:block;
+  height:100%;
+  width:var(--w,0%);
+  background:var(--c);
+  transition:width .18s ease;
+}
+.bar-val{
+  text-align:right;
+  font-family:var(--mono);
+  font-size:12px;
+  white-space:nowrap;
+}
+
+/* 籃子 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#fff;
+  border:1.5px solid var(--c-txt,var(--teal));
+  border-radius:2px;
+  padding:3px 6px 3px 4px;
+  font-size:12.5px;
+  font-weight:600;
+}
+.chip .ord{
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:800;
+  color:var(--c-txt,var(--teal));
+}
+.chip img{width:24px;height:24px;object-fit:cover;border-radius:2px}
+.chip button{
+  border:0;
+  background:#eef2f1;
+  color:var(--ink);
+  border-radius:2px;
+  width:22px;
+  height:22px;
+  cursor:pointer;
+  font-size:14px;
+  line-height:1;
+  padding:0;
+  font-weight:800;
+}
+.chip button:hover{background:var(--pink)}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.btn{
+  border:1.5px solid var(--ink);
+  background:#fff;
+  color:var(--ink);
+  border-radius:2px;
+  padding:5px 11px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+}
+.btn:hover{background:#eef5f3}
+.btn.primary{background:var(--teal);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#1f685d}
+.btn.alt{background:#f8e882;border-color:var(--ink);color:#2c2404}
+.btn.alt:hover{background:#f2dc58}
+.btn.danger{border-color:#9e2d5f;color:#7a1f47}
+.btn.danger:hover{background:#fdeaf2}
+.btn-sm{padding:3px 8px;font-size:12px}
+.preset-row{
+  margin-top:9px;
+  padding-top:9px;
+  border-top:1px dashed var(--line);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  font-size:12px;
+  color:var(--ink-soft);
+}
+.empty{opacity:.65;font-size:13px}
+.status-line{
+  margin:8px 0 0;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  min-height:1.3em;
+}
+
+/* 運算管線面板 */
+.pipeline{
+  display:grid;
+  gap:14px;
+}
+.step-box{
+  border:1.5px solid var(--line);
+  background:#fff;
+  border-radius:2px;
+  padding:12px 14px;
+  min-width:0;
+}
+.step-hdr{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.step-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:15px;
+  font-weight:800;
+  color:var(--ink);
+  margin:0;
+}
+.step-num{
+  display:inline-grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  background:var(--ink);
+  color:#f8e882;
+  font-family:var(--mono);
+  font-size:12.5px;
+  font-weight:800;
+  border-radius:2px;
+  flex:none;
+}
+.step-badge{
+  font-size:12px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:2px;
+  border:1px solid var(--teal-soft);
+  background:#eef5f3;
+  color:var(--ink);
+}
+.step-badge.tie{
+  background:#fff4d1;
+  border-color:#8a6800;
+  color:#5c4400;
+}
+.decision-line{
+  margin:8px 0 0;
+  padding:8px 10px;
+  background:#f5f8f7;
+  border-left:3.5px solid var(--teal);
+  font-size:13.5px;
+  line-height:1.5;
+}
+.decision-line.tie{
+  background:#fff9e4;
+  border-left-color:#b88600;
+}
+.cat-cards{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.cat-card{
+  border:1.5px solid var(--line);
+  border-top:4px solid var(--c);
+  border-radius:2px;
+  padding:8px 9px;
+  background:#fcfbfb;
+  font-size:12.5px;
+}
+.cat-card.win{
+  border-color:var(--c-txt,var(--teal));
+  background:color-mix(in srgb,var(--c) 11%,#ffffff);
+  box-shadow:inset 0 0 0 1px var(--c-txt,var(--teal));
+}
+.cat-card.tied{
+  border-style:dashed;
+  border-color:#8a6800;
+}
+.cat-card-name{
+  font-weight:800;
+  color:var(--c-txt,var(--ink));
+  display:flex;
+  justify-content:space-between;
+  gap:4px;
+  align-items:center;
+}
+.cat-card-num{
+  font-family:var(--mono);
+  font-size:20px;
+  font-weight:800;
+  margin:3px 0 1px;
+  line-height:1.1;
+}
+.cat-card-sub{
+  font-size:11.5px;
+  color:var(--ink-soft);
+  font-family:var(--mono);
+}
+
+/* 公式與三段 key 拆解 */
+.formula-bar{
+  font-family:var(--mono);
+  font-size:12.5px;
+  padding:7px 10px;
+  background:#f4f1f3;
+  border:1px solid var(--line);
+  border-radius:2px;
+  overflow-x:auto;
+  white-space:nowrap;
+  margin-bottom:9px;
+}
+.key-parts{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.key-part{
+  border:1.5px solid var(--line);
+  border-radius:2px;
+  padding:9px 10px;
+  background:#fcfbfb;
+}
+.key-part.p1{border-top:3.5px solid #287c70}
+.key-part.p2{border-top:3.5px solid #cc4d88}
+.key-part.p3{border-top:3.5px solid #1d6c92}
+.key-part-label{
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--ink-soft);
+}
+.key-part-expr{
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--ink-soft);
+  margin:3px 0;
+  word-break:break-word;
+}
+.key-part-val{
+  font-family:var(--mono);
+  font-size:17px;
+  font-weight:800;
+  color:var(--ink);
+}
+.key-total{
+  margin-top:9px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:8px 12px;
+  background:#1c483c;
+  color:#fcfbfb;
+  border-radius:2px;
+  font-family:var(--mono);
+  font-size:13.5px;
+}
+.key-total b{color:#f8e882;font-size:16px}
+
+/* SVG 圖表容器 */
+.chart-box{
+  margin-top:8px;
+  padding:8px 10px;
+  background:#fcfbfb;
+  border:1px solid var(--line);
+  border-radius:2px;
+}
+.chart-box svg{
+  width:100%;
+  height:auto;
+  display:block;
+}
+.chart-caption{
+  font-size:12px;
+  color:var(--ink-soft);
+  margin:4px 0 0;
+}
+.sensitivity{
+  margin-top:9px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:8px;
+}
+.sens-item{
+  padding:7px 10px;
+  background:#f5f8f7;
+  border:1px solid var(--line);
+  border-radius:2px;
+  font-size:12.5px;
+  line-height:1.45;
+}
+.sens-item b{color:var(--ink)}
+
+/* Accordion / Details */
+details{
+  margin-top:10px;
+  border:1px solid var(--line);
+  border-radius:2px;
+  background:#fcfbfb;
+}
+summary{
+  list-style:none;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 11px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--ink);
+  cursor:pointer;
+}
+summary::-webkit-details-marker{display:none}
+summary::before{
+  content:"";
+  inline-size:.62em;
+  block-size:.62em;
+  border-inline-end:2px solid currentColor;
+  border-block-end:2px solid currentColor;
+  rotate:-45deg;
+  flex-shrink:0;
+  margin-inline-end:2px;
+}
+details[open] > summary::before{rotate:45deg}
+@media (prefers-reduced-motion: no-preference){
+  summary::before{transition:rotate .2s}
+  details::details-content{
+    interpolate-size:allow-keywords;
+    overflow:clip;
+    contain:layout;
+    transition:block-size .25s ease,content-visibility .25s allow-discrete,display .25s allow-discrete;
+  }
+  details:not([open])::details-content{block-size:0}
+}
+.details-body{padding:0 11px 11px;font-size:13px;line-height:1.6;color:var(--ink-soft)}
+
+/* 響應式資料表 */
+.table-wrapper{
+  overflow:auto;
+  max-inline-size:100%;
+  max-block-size:360px;
+  container-type:inline-size;
+  border:1px solid var(--line);
+  border-radius:2px;
+  background:#fff;
+}
+table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:12.5px;
+}
+caption{
+  text-align:left;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink-soft);
+  background:#f7f5f6;
+  border-bottom:1px solid var(--line);
+}
+thead{
+  position:sticky;
+  inset-block-start:0;
+  z-index:1;
+}
+th,td{
+  padding:7px 9px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  vertical-align:middle;
+}
+thead th{
+  background:#edf2f0;
+  font-weight:800;
+  color:var(--ink);
+  white-space:nowrap;
+}
+tbody th{
+  position:sticky;
+  inset-inline-start:0;
+  background:#fff;
+  font-weight:700;
+  white-space:nowrap;
+}
+tbody tr.active-row th,tbody tr.active-row td{
+  background:#fff9e4;
+}
+.mono{font-family:var(--mono)}
+.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.balance-mini{
+  display:flex;
+  height:9px;
+  border-radius:2px;
+  overflow:hidden;
+  min-width:110px;
+  border:1px solid rgba(0,0,0,.15);
+  margin-bottom:2px;
+}
+.balance-mini i{display:block;height:100%}
+.balance-txt{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);white-space:nowrap}
+
+@container (width < 520px){
+  table.resp,table.resp thead,table.resp tbody,table.resp tr,table.resp th,table.resp td{display:block}
+  table.resp thead{display:none}
+  table.resp tr{border-bottom:2px solid var(--line);padding:6px 0}
+  table.resp tbody th{position:static;background:#eef5f3}
+  table.resp td::before{
+    content:attr(data-label) "：";
+    font-weight:700;
+    color:var(--ink-soft);
+  }
+}
+
+/* 作品相簿與搜尋 */
+.gallery-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.fpill{
+  border:1.5px solid var(--line);
+  background:#fff;
+  color:var(--ink);
+  border-radius:2px;
+  padding:4px 10px;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.fpill.on{
+  background:var(--c,var(--ink));
+  border-color:var(--ink);
+  color:var(--fg,#fff);
+}
+search form{display:flex;gap:6px;align-items:center}
+search input{
+  font:inherit;
+  font-size:13px;
+  padding:5px 10px;
+  border:1.5px solid var(--teal-soft);
+  border-radius:2px;
+  background:#fff;
+  color:var(--ink);
+  width:210px;
+}
+section.grp{margin-bottom:18px}
+section.grp:last-child{margin-bottom:0}
+section.grp h3{
+  font-size:16px;
+  margin:0 0 8px;
+  display:flex;
+  gap:8px;
+  align-items:baseline;
+  color:var(--c-txt,var(--ink));
+}
+section.grp h3 small{font-size:12.5px;color:var(--ink-soft);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:9px}
+.tile{
+  position:relative;
+  border:2px solid var(--line);
+  border-bottom:4px solid var(--c);
+  border-radius:2px;
+  background:#fff;
+  padding:0;
+  cursor:pointer;
+  text-align:left;
+  overflow:hidden;
+  font:inherit;
+  color:inherit;
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.tile:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(28,72,60,.12)}
+.tile img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#e4e0d8}
+.tile .ph{aspect-ratio:1;display:grid;place-items:center;background:#e4e0d8;color:#666;font-size:12px}
+.tile .cap{padding:5px 7px 6px;font-size:11.5px;line-height:1.35}
+.tile .cap b{display:block;font-size:12.5px;color:var(--ink)}
+.tile .cap .meta-line{display:block;font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .hash-tag{
+  display:inline-block;
+  margin-top:2px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ink-soft);
+  background:#f3f5f4;
+  padding:0 4px;
+  border-radius:2px;
+}
+.tile .cnt{
+  position:absolute;
+  right:5px;
+  top:5px;
+  background:var(--ink);
+  color:#f8e882;
+  font-family:var(--mono);
+  font-weight:800;
+  border-radius:2px;
+  min-width:24px;
+  height:24px;
+  padding:0 5px;
+  display:none;
+  place-items:center;
+  font-size:13px;
+}
+.tile.on{
+  border-color:var(--ink);
+  box-shadow:3px 3px 0 var(--c);
+}
+.tile.on .cnt{display:grid}
+
+.algo-notes{margin:0;padding-left:1.3em}
+.algo-notes li{margin:4px 0}
+.algo-notes code{
+  font-family:var(--mono);
+  font-size:12px;
+  background:#eef2f1;
+  padding:1px 4px;
+  border-radius:2px;
+  color:var(--ink);
+}
+
+/* 隱藏後台模式（玩家視角） */
+body.nomonth .adm{display:none!important}
+
+@media (max-width:1080px){
+  main.wrap{grid-template-columns:1fr;padding:14px 14px 40px}
+  .left{position:static}
+  .cat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .key-parts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-row">
+    <div>
+      <h1>壓月份貼紙・後台運算分析</h1>
+      <p class="sub">四類向量計數決定季節，同季月份由三段字典序分數 <code>key</code>（件數 → 主類占比 → 作品黃金比例雜湊）在該季歷史池的百分位排名切三等分決定。</p>
+      <div class="hdr-controls">
+        <label class="toggle-pill"><input type="checkbox" id="adm" checked> 顯示月份與運算邏輯（取消＝玩家視角，快捷鍵 M）</label>
+        <span class="pool-badge" id="poolBadge">資料池：獨立模擬池（rng32:20261223）</span>
+        <a class="hdr-link" href="index.html">← 開啟互動主原型</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="left">
+    <section class="verdict" aria-live="polite" aria-label="目前壓台試算結果" id="resBox"></section>
+
+    <section class="card" aria-label="月份圓盤與混色向量">
+      <div class="card-head">
+        <h2 class="card-title">月份圓盤與光色向量</h2>
+        <span class="card-kicker" id="blendHex">待放置作品</span>
+      </div>
+      <div class="wheel-wrap">
+        <svg id="wheel" viewBox="0 0 360 360" role="img" aria-labelledby="wheelTitle wheelDesc">
+          <title id="wheelTitle">十二月份季節圓盤</title>
+          <desc id="wheelDesc">四個季節對應十二個月，中心光色由壓台上四類作品按件數等權混合而成。</desc>
+        </svg>
+      </div>
+      <p class="chart-caption" id="wheelHint">每件作品權重相同（1 票），中心圓顏色為 Q／O／E／S 四類色碼的線性平均。</p>
+    </section>
+
+    <section class="card" aria-label="壓台上的作品">
+      <div class="card-head">
+        <h2 class="card-title">壓台上的作品（依放入順序）</h2>
+        <span class="card-kicker" id="basketCount">0 件</span>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="btns">
+        <button type="button" class="btn" id="clear">全部清空</button>
+        <button type="button" class="btn alt adm" id="rec">記錄這次（模擬壓下）</button>
+        <button type="button" class="btn adm" id="sim50">隨機 +50</button>
+        <button type="button" class="btn adm" id="sim500">隨機 +500</button>
+      </div>
+      <div class="btns adm">
+        <button type="button" class="btn primary btn-sm" id="loadLive">載入主遊戲紀錄</button>
+        <button type="button" class="btn danger btn-sm" id="resetSeed">重置模擬池</button>
+      </div>
+      <div class="preset-row">
+        <span>快捷情境：</span>
+        <button type="button" class="btn btn-sm" id="preset1">單件</button>
+        <button type="button" class="btn btn-sm" id="presetTie">平手決勝</button>
+        <button type="button" class="btn btn-sm" id="presetEq4">四類等分</button>
+        <button type="button" class="btn btn-sm" id="preset8">滿載 8 件</button>
+      </div>
+      <p class="status-line adm" id="recinfo" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div class="right">
+    <section class="card adm" id="logicPanel" aria-label="運算邏輯逐層拆解">
+      <div class="card-head">
+        <h2 class="card-title">運算邏輯逐層拆解（<code>evalSel</code> → <code>monthOf</code>）</h2>
+        <span class="card-kicker" id="logicTag">待選作品</span>
+      </div>
+      <div class="pipeline" id="logicBody"></div>
+    </section>
+
+    <section class="card adm" aria-label="四季歷史池均衡與切點表">
+      <div class="card-head">
+        <h2 class="card-title">四季歷史池總覽與 P33／P67 切點</h2>
+        <span class="card-kicker" id="poolMeta">每季上限 HIST_MAX = 1500</span>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="seasonTableCap" class="table-wrapper">
+        <table class="resp" id="seasonTable">
+          <caption id="seasonTableCap">各季歷史紀錄筆數、解碼後的月分切點（件數・主類占比），以及目前以切點回測的三月分布比例。</caption>
+          <thead>
+            <tr>
+              <th scope="col">季節 / 類別</th>
+              <th scope="col">筆數 (上限 1500)</th>
+              <th scope="col">P33 切點（月1 → 月2）</th>
+              <th scope="col">P67 切點（月2 → 月3）</th>
+              <th scope="col">三月實際分布</th>
+            </tr>
+          </thead>
+          <tbody id="seasonTbody"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>演算法完整規則、權重與模擬參數說明</summary>
+        <div class="details-body">
+          <ul class="algo-notes">
+            <li><strong>權重對等</strong>：每件作品無論體積大小，固定權重為 <code>1</code>；同一件重複放入則件數 <code>n</code> 累加。</li>
+            <li><strong>季節判定</strong>：取四類 <code>byS[k]</code> 最大者。若多類平手，比較各類第一次出現在壓台清單的索引 <code>first[k]</code>，先放進去的那類勝出。</li>
+            <li><strong>三段字典序分數</strong>：<code>key = N × 10,000,000 + round(purity × 1,000) × 1,000 + floor((hs mod 1) × 999)</code>。因為 <code>round(purity×1000) ∈ [0, 1000]</code>、<code>floor((hs mod 1)×999) ∈ [0, 998]</code>，理論上只有在 <code>purity = 1.000</code>（即純類）會剛好加上 <code>1,000,000</code>，仍遠小於件數級距 <code>10,000,000</code>，因此三層權重絕不會互相蓋過。</li>
+            <li><strong>尾數雜湊 <code>hᵢ</code></strong>：每件作品依 <code>DATA</code> 陣列位置 <code>idx</code> 固定算出 <code>((idx + 1) × 0.6180339887) mod 1</code>（黃金比例小數序列），僅用於件數與純度都相同時打破平手。</li>
+            <li><strong>百分位排名與自適應切點</strong>：對該季歷史陣列計算 <code>less</code>（嚴格小於）與 <code>eq</code>（等於），以 <code>f = (less + 0.5 × eq) / hn</code> 得出排名，再依 <code>&lt; 1/3</code>、<code>&lt; 2/3</code>、<code>≥ 2/3</code> 映射為該季第 1、2、3 個月。</li>
+            <li><strong>滑動視窗與預設池</strong>：初次使用以確定性亂數 <code>rng32(20261223)</code> 產生 <code>SEED_PLAYS = 4000</code> 筆（每人隨機 1～6 件、四類等機率）填滿四季；之後每新增一筆超過 <code>HIST_MAX = 1500</code> 時移出最舊一筆，切點會隨展場真實偏好自動漂移。</li>
+            <li><strong>主遊戲同步說明</strong>：本頁預設使用獨立模擬池，按「記錄這次」或「隨機模擬」<strong>不會</strong>汙染主遊戲的 <code>localStorage['shiji-hist-v2']</code>；按「載入主遊戲紀錄」則以唯讀快照方式複製目前瀏覽器內主遊戲的紀錄進來分析。</li>
+            <li><strong>與主遊戲順序差異提醒</strong>：本頁依「點擊加入先後」決定 <code>first[k]</code>；主遊戲則依物理引擎內作品停在壓台上的順序 <code>b.order</code> 排序，兩者公式完全一致。</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section class="card" aria-label="43 件作品挑選相簿">
+      <div class="card-head">
+        <h2 class="card-title">點選作品加入壓台（43 件，同步 Canva 小卡）</h2>
+        <span class="card-kicker" id="galleryCount">顯示 43 / 43 件</span>
+      </div>
+      <div class="gallery-toolbar">
+        <div class="filter-pills" id="filterPills" role="group" aria-label="依類別篩選"></div>
+        <search>
+          <form id="searchForm">
+            <label for="searchInput" style="font-size:12.5px;font-weight:700;color:var(--ink-soft)">搜尋：</label>
+            <input type="search" id="searchInput" placeholder="作品名、材質、簡介…">
+          </form>
+        </search>
+      </div>
+      <div id="gallery"></div>
+      <p class="status-line adm">點一下加一件，同一件可重複加；在照片上按右鍵或點左側籃子裡的「−」可減少。卡片下方 <code>h=</code> 為該作品的固定黃金比例雜湊尾數。</p>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ===== 肆季 43 件作品資料（與 肆季壓貼紙_互動原型.html 完全同步） ===== */
+const DATA=[
+  ['018','','磐汐','O','以基隆和平島著名的景觀「豆腐岩」做發想，設計的豆腐岩造型杯墊/隔熱墊組。','吸水水泥、木頭','150*150*20(mm)'],
+  ['01','','枝頭有事','O','將撕下已完成的便利貼結合楓樹落葉的情境，讓進度可視化，也增添完成的儀式感。','木材、紙張、塑膠','350*140*250(mm)'],
+  ['02','','一碗好削','Q','將削鉛筆結合杯麵造型，讓捲曲鉛筆屑如麵條般堆疊，兼具收納與趣味。','塑膠','170*170*80 / 96*96*107 / 170*170*80 (mm)'],
+  ['03','','神奇海螺','O','用自然的共鳴想起海洋的記憶。','水泥','230*130*230(mm)'],
+  ['04','','拾秋','O','零散的文具不再是雜亂，而是隨風飄零的秋日落葉。','塑膠、金屬、磁鐵','180*190*200(mm)'],
+  ['05','','織痕凝時-茄芷網革乾濕兩用花器','Q','將台灣茄芷袋轉譯為皮網花器，承托鮮花與乾燥花，凝結陪伴歲月的日常風景。','植鞣革、尼龍網布','220*150*150(mm)'],
+  ['06','','筆擱見日','E','提筆，山間靜了下來。擱筆，桌上升起一輪太陽。','塑膠、彈簧','185*62*88.8(mm)'],
+  ['07','','百平海葵系列筆筒','E','這系列以海葵為造型，在使用時互動創造的動感。同時，也反思人造物對環境的影響。','塑膠、矽膠','400*200*200 / 70*70*220 / 90*90*40 / 130*56*50 (mm)'],
+  ['08','','FIREWALL 防火牆屏風','Q','給共用長桌的桌上屏風，收起來是石頭，打開是一道防火牆。','鋁壓鑄（噴砂陽極）、壓克力','展開 885*318*347 / 收合 142*282*347 (mm)'],
+  ['09','','sandplace','E','以枯山水的流動與平靜為靈感，將抽象的時間轉化為具象的、可觀察的日常景觀。','金屬、塑膠','210*230*130(mm)'],
+  ['010','','LILY','O','摘下一朵百合花，慵懶的躺在桌上陪你喝一杯咖啡。','陶瓷','210*160*145(mm)'],
+  ['011','','星棲','E','結合立體星形掛勾與鏡面壓克力的飾品架，將飾品光澤化為桌面上的小星空。','木頭、鏡面壓克力','270*80*310(mm)'],
+  ['012','','落層','E','以台灣地層為靈感，隨衛生紙抽取逐層下降，展現地層堆疊與化石出土的意象。','木板、透明壓克力板、織帶','210*106*107(mm)'],
+  ['013','','SunSlider','E','透過自己去更改光的顏色，改變燈光也改變心情。','塑膠','250*250*200(mm)'],
+  ['014','','越嶺','E','結合山巒意象與時間變化的桌上時鐘，透過發光球體沿著弧形軌道緩慢移動，讓使用者直觀的感受到時間的變化與流逝。','透明、霧面樹脂','320*80*240(mm)'],
+  ['015','','Bubbloom 童心香氛泡泡機','Q','結合香氛機的功能性與泡泡機的互動性，將兒時那份最純真的喜悅帶上桌，讓辦公之餘享受喘息片刻。','ABS、台灣樟木','170*170*180(mm)'],
+  ['016','','玄鱗','S','從四種具生財寓意的蛇作為發想，將蛇鱗的紋理融入麻將牌尺，祝福玩家們能在牌桌上蛇來運轉！','壓克力','450*35*6(mm)'],
+  ['017','','城市杯墊','Q','把晴雨借給杯盞，把山城留給桌面。在日常飲水感受晴雨更迭與山城輪廓的浮現。','水泥、壓克力','100*100*52(mm)'],
+  ['019','','Eventide','O','以稍縱即逝的日落與晚霞做發想，結合長虹折射光影與可抽換背板的氛圍燈。','ABS、玻璃、壓克力','150*70*160(mm)'],
+  ['020','','幕影','E','城市剪影時鐘投影燈，將有時效性的城市夜景濃縮到牆面，享受迷你景觀的趣味。','PLA、木頭、鏡面壓克力','80*150*120(mm)'],
+  ['021','','境界面上的疊層拉升','S','將筆嵌入莫比烏斯環表面。在境界面上與幾何形交合，帶來超認知的視覺感受。','金屬(鋁)','240*50*230(mm)'],
+  ['022','','泊浪','Q','將存錢化為一場海上旅程，透過投幣帶動波浪與帆船搖曳，象徵夢想的逐步累積。','PLA、壓克力','220*100*210(mm)'],
+  ['023','','《晷・波》','E','以「立竿見影」為核心切入點，重塑「一立起枝枒，光影與自然風景便隨之浮現」的畫面感。','樹酯','150*150*330(mm)'],
+  ['024','','驚鹿-添水竹禪意報時器','E','流逝的時間化做看不見的水流。','PLA、松木','240*140*450(mm)'],
+  ['025','','串・記','Q','打破待辦清單撕掉即丟的耗損感，將任務推進轉化為翻烤食材的趣味視覺互動。','PLA、壓克力板','220*107*60(mm)'],
+  ['026','','花火之城','Q','將城堡與其上方綻放之煙火帶來的希望與幸福感融入日常。','PLA','250*180*200(mm)'],
+  ['027','','為海降溫 COOL THE SEA','E','風景不只在遠方，也在杯子裡。冰塊沉入杯底的那一刻，杯子成了一片小小的海。冰塊靜靜躺在水中，隨著飲料晃動，折射出細碎的光。','不鏽鋼','25*25*100(mm)'],
+  ['028','','模具','S','在繁忙的生活中，能再度體驗以前拆模型零件的感受，將普通的文具收納變為有趣的事物。','ABS、強力磁鐵','255*190*8(mm)'],
+  ['030','','ROADWORKS','Q','將城市道路施工景象，微縮轉化到桌上，把煩躁、阻擋意象的施工物件，設計成可愛童趣的桌面文具組。','塑膠','325*255*3(mm)'],
+  ['031','','HAVN','Q','把哥本哈根帶到桌上，讓生活組成一座城市。','塑膠','345*85*116(mm)'],
+  ['032','','老時光','E','微縮老屋壓花玻璃光影，結合頂部抽拉調光與收納夾，桌上重現老時光。','LED燈、染黑實木、壓花玻璃','243*70*325(mm)'],
+  ['034','','谷棲','O','以自然山巒為意象，融合手機承托、筆筒及收納功能，重現山谷之美。','3D列印塑料、石塑黏土、壓克力顏料、模型草粉','165*165*190(mm)'],
+  ['035','','HORIZON','S','將夕陽餘暉下的馳騁、黑夜霓虹下的衝刺，讓賽道風景最真實的一面結合模型展現在桌面上。','柏油、金屬、玻璃','180*180*145(mm)'],
+  ['036','','SONARIS 聲汐','E','靈感源自夜海藍眼淚，以 26 片起伏微光浪片，讓音樂成為桌上風景。','壓克力、石材','240*85*100(mm)'],
+  ['039','','Epemera& Permanence','S','以沉穩不朽的混凝土支撐座，對比花期短暫的鮮紅玫瑰，讓使用者在日常置物之間，凝視時間流逝與存在的詩意。','鋁合金、樹酯、混凝土、玫瑰','410*209*120(mm)'],
+  ['040','','開工寫字','Q','翻轉兒童對傳統書法的枯燥印象，以馬路施工為靈感，讓孩子在遊戲中愛上寫字。','羅紋石、塑膠','150*130*100(mm)'],
+  ['041','','靈感遊樂場','Q','以遊樂場為靈感，結合模組化收納與趣味互動，讓桌面成為充滿童趣的風景。','ABS、磁鐵','560*195*330(mm)'],
+  ['044','','浮漣','O','將植物浮在水面的畫面，轉化為桌上的植物花器，在桌面留下隨光線變化的風景。','POLY','56*56*68(mm)'],
+  ['045','','海月陪伴燈','Q','以水母飄浮姿勢為靈感，結合照明、香氛與飾品收納，打造療癒陪伴燈。','PS、擴香石、壓克力、磁鐵','130*130*380(mm)'],
+  ['047','','桌築計畫','Q','讓沉睡於工地的鋼鐵巨獸褪去龐大的身軀，在方寸桌面上延續它們未完的工程與日常。','塑膠、水泥、木頭','100*55*60(mm)'],
+  ['x02','','海中花','Q','將珊瑚片狀化，枝幹化為掛勾，在光的映照下猶如繽紛的海底世界，生物悠游於其中。','壓克力','∅180*285(mm)'],
+  ['x03','','煙庭','E','「煙庭」以老宅天井為靈感，結合拱門與煙霧流動，打造美觀且方便清潔的線香座。','霧面陶瓷','110*110*260(mm)'],
+  ['x01','','日出月隱','E','香在，日在；香盡，日落。','壓克力','384*200*110(mm)']
+];
+
+/* ===== 同步 12/16《肆季》Logo 彩紙家族四色＋WCAG AA 文本安全色 ===== */
+const STY={
+  Q:{k:'Q',n:'Q 童趣高飽和',short:'童趣',season:'春',m:[3,4,5],c:'#cc4d88',txt:'#b83d78',fg:'#ffffff'},
+  O:{k:'O',n:'O 自然',short:'自然',season:'夏',m:[6,7,8],c:'#287c70',txt:'#1f685d',fg:'#ffffff'},
+  E:{k:'E',n:'E 幾何',short:'幾何',season:'秋',m:[9,10,11],c:'#e5c324',txt:'#8a6800',fg:'#2c2404'},
+  S:{k:'S',n:'S 特別',short:'特別',season:'冬',m:[12,1,2],c:'#59a9ce',txt:'#1d6c92',fg:'#111111'}
+};
+const KEYS=['Q','O','E','S'];
+const SEASON_OF=m=>m>=3&&m<=5?'Q':m>=6&&m<=8?'O':m>=9&&m<=11?'E':'S';
+const MCOL=m=>STY[SEASON_OF(m)].c;
+const MFG=m=>STY[SEASON_OF(m)].fg;
+
+const HIST_MAX=1500,SEED_PLAYS=4000,SEED_NUM=20261223;
+let SHOW=true,poolSource='seed',activeFilter='ALL',searchQuery='';
+const rng32=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let simRng=rng32(991223);
+
+const works=DATA.map(([f,a,n,s,desc,mat,dim],i)=>({
+  file:f,author:a,name:n,s,desc,mat,dim,idx:i,n:0,t:0,
+  h:((i+1)*0.6180339887)%1,
+  img:f?'作品/縮圖/'+f+'.jpg':null
+}));
+const hist={Q:[],O:[],E:[],S:[]};
+let stamp=0,recorded=0,liveRecCount=0;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+
+/* ===== 核心演算（與主原型位元級完全一致） ===== */
+function evalSel(items){
+  let N=0,hs=0;const byS={Q:0,O:0,E:0,S:0},first={};
+  items.forEach((it,i)=>{
+    N+=it.n;byS[it.w.s]+=it.n;hs+=it.n*it.w.h;
+    if(first[it.w.s]===undefined)first[it.w.s]=i;
+  });
+  if(!N)return null;
+  let season=null;
+  KEYS.forEach(k=>{
+    if(!byS[k])return;
+    if(season===null||byS[k]>byS[season]||(byS[k]===byS[season]&&first[k]<first[season]))season=k;
+  });
+  const purity=byS[season]/N;
+  const key=N*1e7+Math.round(purity*1000)*1e3+Math.floor((hs%1)*999);
+  return{N,byS,season,purity,key};
+}
+
+function evalSelDetail(items){
+  let N=0,hs=0;const byS={Q:0,O:0,E:0,S:0},first={};
+  const traceItems=items.map((it,i)=>{
+    N+=it.n;byS[it.w.s]+=it.n;
+    const hContrib=it.n*it.w.h;
+    hs+=hContrib;
+    if(first[it.w.s]===undefined)first[it.w.s]=i;
+    return{order:i,w:it.w,n:it.n,h:it.w.h,hContrib};
+  });
+  if(!N)return null;
+  let season=null;
+  KEYS.forEach(k=>{
+    if(!byS[k])return;
+    if(season===null||byS[k]>byS[season]||(byS[k]===byS[season]&&first[k]<first[season]))season=k;
+  });
+  const maxCnt=byS[season];
+  const tiedKeys=KEYS.filter(k=>byS[k]===maxCnt);
+  const purity=maxCnt/N;
+  const partN=N*1e7;
+  const purityScaled=Math.round(purity*1000);
+  const partP=purityScaled*1e3;
+  const hsFrac=hs%1;
+  const partH=Math.floor(hsFrac*999);
+  const key=partN+partP+partH;
+  return{N,byS,first,season,maxCnt,tiedKeys,purity,hs,hsFrac,partN,purityScaled,partP,partH,key,traceItems};
+}
+
+function decodeKey(k){
+  const N=Math.floor(k/1e7);
+  const purityScaled=Math.floor((k%1e7)/1e3);
+  const hPart=k%1e3;
+  return{N,purityScaled,purityPct:purityScaled/10,hPart};
+}
+
+function decLabel(k){
+  if(k===null||k===undefined||!isFinite(k))return'—';
+  const d=decodeKey(k);
+  return`${d.N}件・${d.purityPct.toFixed(1)}%`;
+}
+
+function monthOf(ev){
+  const a=hist[ev.season];let less=0,eq=0;
+  for(const k of a){if(k<ev.key)less++;else if(k===ev.key)eq++}
+  const f=a.length?(less+0.5*eq)/a.length:0.5;
+  const idx=f<1/3?0:f<2/3?1:2;
+  return{f,idx,m:STY[ev.season].m[idx],hn:a.length};
+}
+
+function monthOfDetail(ev){
+  const a=hist[ev.season];let less=0,eq=0,greater=0;
+  for(const k of a){if(k<ev.key)less++;else if(k===ev.key)eq++;else greater++}
+  const f=a.length?(less+0.5*eq)/a.length:0.5;
+  const idx=f<1/3?0:f<2/3?1:2;
+  const sorted=[...a].sort((x,y)=>x-y);
+  const p33Key=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length/3))]:null;
+  const p67Key=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(2*sorted.length/3))]:null;
+  return{f,idx,m:STY[ev.season].m[idx],hn:a.length,less,eq,greater,p33Key,p67Key,sorted};
+}
+
+function seasonStats(k){
+  const a=hist[k];
+  const sorted=[...a].sort((x,y)=>x-y);
+  const hn=sorted.length;
+  const p33Key=hn?sorted[Math.min(hn-1,Math.floor(hn/3))]:null;
+  const p67Key=hn?sorted[Math.min(hn-1,Math.floor(2*hn/3))]:null;
+  const buckets=[0,0,0];
+  const byN={};
+  if(hn){
+    // 用「每個不同 key 只算一次 + 權重」加速，但結果與逐筆呼叫 monthOf 完全一致
+    const freq=new Map();
+    for(const v of sorted)freq.set(v,(freq.get(v)||0)+1);
+    let less=0;
+    for(const [val,cnt] of freq){
+      const f=(less+0.5*cnt)/hn;
+      const idx=f<1/3?0:f<2/3?1:2;
+      buckets[idx]+=cnt;
+      const dN=Math.floor(val/1e7);
+      if(!byN[dN])byN[dN]=[0,0,0];
+      byN[dN][idx]+=cnt;
+      less+=cnt;
+    }
+  }
+  return{k,hn,p33Key,p67Key,buckets,byN,minKey:hn?sorted[0]:null,maxKey:hn?sorted[hn-1]:null};
+}
+
+function seed(){
+  KEYS.forEach(k=>hist[k]=[]);
+  recorded=0;
+  poolSource='seed';
+  simRng=rng32(991223);
+  const rnd=rng32(SEED_NUM);
+  for(let t=0;t<SEED_PLAYS;t++){
+    const n=1+Math.floor(rnd()*6),map=new Map();
+    for(let i=0;i<n;i++){
+      const k=KEYS[Math.floor(rnd()*4)],pool=works.filter(w=>w.s===k),w=pool[Math.floor(rnd()*pool.length)];
+      map.set(w,(map.get(w)||0)+1);
+    }
+    const ev=evalSel([...map].map(([w,c])=>({w,n:c})));
+    hist[ev.season].push(ev.key);
+  }
+  updatePoolBadge();
+}
+
+function simulateBatch(count){
+  for(let t=0;t<count;t++){
+    const n=1+Math.floor(simRng()*6),map=new Map();
+    for(let i=0;i<n;i++){
+      const k=KEYS[Math.floor(simRng()*4)],pool=works.filter(w=>w.s===k),w=pool[Math.floor(simRng()*pool.length)];
+      map.set(w,(map.get(w)||0)+1);
+    }
+    const ev=evalSel([...map].map(([w,c])=>({w,n:c})));
+    const a=hist[ev.season];
+    a.push(ev.key);
+    if(a.length>HIST_MAX)a.shift();
+    recorded++;
+  }
+  refresh();
+  setStatus(`已隨機模擬加入 ${count} 筆（總新增 ${recorded} 筆，未影響主遊戲紀錄）。`);
+}
+
+function loadLiveHistory(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('shiji-hist-v2')||'null');
+    if(!saved||!saved.Q||!saved.O||!saved.E||!saved.S){
+      setStatus('目前瀏覽器內還沒有主遊戲紀錄（shiji-hist-v2），維持使用獨立模擬池。');
+      return;
+    }
+    KEYS.forEach(k=>hist[k]=Array.isArray(saved[k])?saved[k].slice(-HIST_MAX):[]);
+    liveRecCount=saved.rec||0;
+    recorded=liveRecCount;
+    poolSource='live';
+    updatePoolBadge();
+    refresh();
+    setStatus(`已載入主遊戲唯讀快照（shiji-hist-v2，原遊戲累計壓下 ${liveRecCount} 筆）。`);
+  }catch(e){
+    setStatus('讀取 localStorage 失敗：'+(e.message||e));
+  }
+}
+
+function updatePoolBadge(){
+  const b=document.getElementById('poolBadge');
+  if(poolSource==='live'){
+    b.textContent=`資料池：主遊戲快照（shiji-hist-v2，${liveRecCount} 筆）`;
+    b.classList.add('live');
+  }else{
+    b.textContent=`資料池：獨立模擬池（rng32:${SEED_NUM}）`;
+    b.classList.remove('live');
+  }
+}
+
+function currentItems(){
+  return works.filter(w=>w.n>0).sort((a,b)=>a.t-b.t).map(w=>({w,n:w.n}));
+}
+
+function calc(){
+  const items=currentItems();
+  const ev=evalSelDetail(items);
+  if(!ev)return{N:0};
+  return Object.assign(ev,monthOfDetail(ev));
+}
+
+function blendRgb(r){
+  const c=[0,0,0];
+  KEYS.forEach(k=>{
+    const h=STY[k].c.slice(1);
+    for(let i=0;i<3;i++)c[i]+=parseInt(h.substr(i*2,2),16)*r.byS[k]/r.N;
+  });
+  const rgb=c.map(Math.round);
+  const hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+  return{rgb,hex,css:`rgb(${rgb.join(', ')})`};
+}
+
+const $=id=>document.getElementById(id);
+const CX=180,CY=180,RO=168,RI=108;
+const pt=(r,deg)=>[CX+r*Math.sin(deg*Math.PI/180),CY-r*Math.cos(deg*Math.PI/180)];
+const svgEl=(t,a={},p)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+
+function setStatus(txt){$('recinfo').textContent=txt}
+
+/* ===== 圓盤 ===== */
+function drawWheel(r){
+  const svg=$('wheel');
+  const title=svg.querySelector('title'),desc=svg.querySelector('desc');
+  svg.textContent='';
+  if(title)svg.appendChild(title);
+  if(desc)svg.appendChild(desc);
+  const defs=svgEl('defs',{},svg);
+  for(let m=1;m<=12;m++){
+    const th=(m%12)*30;
+    const [x1,y1]=pt(RO,th-15),[x2,y2]=pt(RO,th+15),[x3,y3]=pt(RI,th+15),[x4,y4]=pt(RI,th-15);
+    const hit=SHOW&&r.N&&r.m===m;
+    const sameSeason=SHOW&&r.N&&SEASON_OF(m)===r.season;
+    svgEl('path',{
+      d:`M${x1} ${y1}A${RO} ${RO} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${RI} ${RI} 0 0 0 ${x4} ${y4}Z`,
+      fill:MCOL(m),
+      'fill-opacity':hit?1:(sameSeason?.55:.24),
+      stroke:hit?'#1c483c':'#fff',
+      'stroke-width':hit?3.5:1.6
+    },svg);
+    const [lx,ly]=pt((RO+RI)/2,th);
+    const t=svgEl('text',{
+      x:lx,y:ly,'text-anchor':'middle','dominant-baseline':'central',
+      'font-size':hit?20:16,'font-weight':800,
+      fill:hit?MFG(m):'#1c483c'
+    },svg);
+    t.textContent=SHOW?String(m):'';
+  }
+  svgEl('circle',{cx:CX,cy:CY,r:RI-6,fill:'#fcfbfb',stroke:'rgba(28,72,60,.2)'},svg);
+  if(r.N){
+    const bl=blendRgb(r);
+    const g=svgEl('radialGradient',{id:'gl'},defs);
+    svgEl('stop',{offset:'0%','stop-color':bl.hex,'stop-opacity':.92},g);
+    svgEl('stop',{offset:'100%','stop-color':bl.hex,'stop-opacity':.14},g);
+    svgEl('circle',{cx:CX,cy:CY,r:RI-12,fill:'url(#gl)'},svg);
+    const t=svgEl('text',{x:CX,y:CY-8,'text-anchor':'middle','dominant-baseline':'central','font-size':36,'font-weight':800,fill:'#1c483c'},svg);
+    t.textContent=r.N+' 件';
+    const sub=svgEl('text',{x:CX,y:CY+20,'text-anchor':'middle','dominant-baseline':'central','font-size':12,'font-weight':700,fill:'#1c483c'},svg);
+    sub.textContent=SHOW?`${STY[r.season].season}季・${r.m}月`:bl.hex.toUpperCase();
+    $('blendHex').textContent=`混色光 ${bl.hex.toUpperCase()} (${bl.rgb.join(', ')})`;
+  }else{
+    const t=svgEl('text',{x:CX,y:CY,'text-anchor':'middle','dominant-baseline':'central','font-size':14,fill:'#5e746f'},svg);
+    t.textContent='點右側作品加入';
+    $('blendHex').textContent='待放置作品';
+  }
+}
+
+/* ===== 結論卡 ===== */
+function drawResult(r){
+  const box=$('resBox');
+  if(!r.N){
+    box.innerHTML=`<div class="verdict-empty"><strong>尚未放置作品</strong><br>從右側相簿點選作品（或按「快捷情境」按鈕），這裡會即時顯示月份結論、四類向量比例與每一步運算過程。</div>`;
+    return;
+  }
+  const bars=KEYS.map(k=>{
+    const pct=r.byS[k]/r.N*100;
+    const S=STY[k];
+    const winMark=SHOW&&k===r.season?' ★':'';
+    return`<div class="bar">
+      <span class="bar-lbl"><span class="swatch" style="--c:${S.c}"></span>${esc(S.short)}${winMark}</span>
+      <span class="bar-track"><span class="bar-fill" style="--c:${S.c};--w:${pct.toFixed(1)}%"></span></span>
+      <span class="bar-val">${r.byS[k]} (${Math.round(pct)}%)</span>
+    </div>`;
+  }).join('');
+  if(!SHOW){
+    box.innerHTML=`<div class="verdict-meta" style="text-align:left">壓台上有 <strong>${r.N}</strong> 件作品。<br>光色由四類按件數混合，月份撕開卡包後才會揭曉。</div><div class="bars">${bars}</div>`;
+    return;
+  }
+  const S=STY[r.season];
+  const chipBg=S.k==='Q'?S.txt:S.c;
+  box.innerHTML=`
+    <div class="verdict-top">
+      <div class="big">${r.m}<small>月貼紙</small></div>
+      <div class="verdict-meta">
+        <span class="season-chip" style="--c:${chipBg};--fg:${S.fg}">${S.season}季・${esc(S.n)}</span><br>
+        共 ${r.N} 件｜純度 ${(r.purity*100).toFixed(1)}%<br>
+        本季排名 <strong>${(r.f*100).toFixed(1)}%</strong>（${fmt(r.hn)} 筆）
+      </div>
+    </div>
+    <div class="bars">${bars}</div>`;
+}
+
+/* ===== 運算邏輯逐層拆解 ===== */
+function drawRankSvg(r){
+  const W=680,H=124,ML=28,MR=28,PW=W-ML-MR,BY=44,BH=30;
+  const S=STY[r.season];
+  const xOf=f=>ML+Math.max(0,Math.min(1,f))*PW;
+  const mx=xOf(r.f);
+  const p33x=xOf(1/3),p67x=xOf(2/3);
+  const m0=S.m[0],m1=S.m[1],m2=S.m[2];
+  const actFill=S.k==='Q'?S.txt:MCOL(m1);
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="百分位排名軸：${m0}月占前三分之一，${m1}月占中三分之一，${m2}月占後三分之一，目前落點為 ${(r.f*100).toFixed(1)}%">
+    <rect x="${ML}" y="${BY}" width="${PW/3}" height="${BH}" fill="${r.idx===0?actFill:MCOL(m0)}" fill-opacity="${r.idx===0?'.95':'.24'}" stroke="#fff" stroke-width="1.5"/>
+    <rect x="${p33x}" y="${BY}" width="${PW/3}" height="${BH}" fill="${r.idx===1?actFill:MCOL(m1)}" fill-opacity="${r.idx===1?'.95':'.24'}" stroke="#fff" stroke-width="1.5"/>
+    <rect x="${p67x}" y="${BY}" width="${PW/3}" height="${BH}" fill="${r.idx===2?actFill:MCOL(m2)}" fill-opacity="${r.idx===2?'.95':'.24'}" stroke="#fff" stroke-width="1.5"/>
+    <text x="${ML+PW/6}" y="${BY+BH/2+1}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="${r.idx===0?S.fg:'#1c483c'}">${m0} 月</text>
+    <text x="${ML+PW/2}" y="${BY+BH/2+1}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="${r.idx===1?S.fg:'#1c483c'}">${m1} 月</text>
+    <text x="${ML+PW*5/6}" y="${BY+BH/2+1}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="${r.idx===2?S.fg:'#1c483c'}">${m2} 月</text>
+    <line x1="${p33x}" y1="${BY-6}" x2="${p33x}" y2="${BY+BH+14}" stroke="#1c483c" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <line x1="${p67x}" y1="${BY-6}" x2="${p67x}" y2="${BY+BH+14}" stroke="#1c483c" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <text x="${p33x}" y="${BY+BH+27}" text-anchor="middle" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#1c483c">P33 (33.3%)｜${esc(decLabel(r.p33Key))}</text>
+    <text x="${p67x}" y="${BY+BH+27}" text-anchor="middle" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#1c483c">P67 (66.7%)｜${esc(decLabel(r.p67Key))}</text>
+    <text x="${ML}" y="${BY+BH+27}" text-anchor="start" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="#44625b">0%</text>
+    <text x="${ML+PW}" y="${BY+BH+27}" text-anchor="end" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="#44625b">100%</text>
+    <line x1="${mx}" y1="${BY-18}" x2="${mx}" y2="${BY+2}" stroke="#1c483c" stroke-width="2.5"/>
+    <line x1="${mx}" y1="${BY+BH-2}" x2="${mx}" y2="${BY+BH+8}" stroke="#1c483c" stroke-width="2.5"/>
+    <polygon points="${mx},${BY-3} ${mx-7},${BY-15} ${mx+7},${BY-15}" fill="#b83d78" stroke="#1c483c" stroke-width="1.2"/>
+    <rect x="${Math.max(4,Math.min(W-132,mx-64))}" y="4" width="128" height="20" rx="2" fill="#1c483c"/>
+    <text x="${Math.max(68,Math.min(W-68,mx))}" y="14.5" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="800" font-family="ui-monospace,Consolas,monospace" fill="#f8e882">目前 ${(r.f*100).toFixed(1)}% → ${r.m}月</text>
+  </svg>`;
+}
+
+function drawByNSvg(stats,currentN){
+  const S=STY[stats.k];
+  const ns=Object.keys(stats.byN).map(Number).sort((a,b)=>a-b);
+  if(!ns.length)return'';
+  const maxTotal=Math.max(...ns.map(n=>stats.byN[n][0]+stats.byN[n][1]+stats.byN[n][2]),1);
+  const W=680,rowH=20,PT=22,PB=22,ML=48,MR=56,PW=W-ML-MR,H=PT+PB+ns.length*rowH;
+  const c0=S.k==='Q'?'#f3b8d4':S.k==='O'?'#9cd0c7':S.k==='E'?'#f5e48d':'#a8d4ea';
+  const c1=S.c;
+  const c2=S.k==='Q'?'#8a2454':S.k==='O'?'#16473f':S.k==='E'?'#8a6800':'#1d5c7c';
+  const pal=[c0,c1,c2];
+  let rows='';
+  ns.forEach((n,idx)=>{
+    const [b0,b1,b2]=stats.byN[n];
+    const tot=b0+b1+b2;
+    const y=PT+idx*rowH;
+    const wTot=PW*(tot/maxTotal);
+    const w0=wTot*(b0/tot),w1=wTot*(b1/tot),w2=wTot*(b2/tot);
+    const isCur=n===currentN;
+    rows+=`<text x="${ML-6}" y="${y+rowH/2}" text-anchor="end" dominant-baseline="central" font-size="11.5" font-weight="${isCur?'800':'600'}" font-family="ui-monospace,Consolas,monospace" fill="${isCur?'#b83d78':'#1c483c'}">${n}件${isCur?'◄':''}</text>`;
+    rows+=`<rect x="${ML}" y="${y+3}" width="${w0}" height="${rowH-6}" fill="${pal[0]}" stroke="${isCur?'#1c483c':'none'}" stroke-width="${isCur?1:0}"/>`;
+    rows+=`<rect x="${ML+w0}" y="${y+3}" width="${w1}" height="${rowH-6}" fill="${pal[1]}" stroke="${isCur?'#1c483c':'none'}" stroke-width="${isCur?1:0}"/>`;
+    rows+=`<rect x="${ML+w0+w1}" y="${y+3}" width="${w2}" height="${rowH-6}" fill="${pal[2]}" stroke="${isCur?'#1c483c':'none'}" stroke-width="${isCur?1:0}"/>`;
+    rows+=`<text x="${ML+wTot+6}" y="${y+rowH/2}" dominant-baseline="central" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#44625b">${tot}筆</text>`;
+  });
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${S.season}季歷史紀錄依件數堆疊的月份落點分布">
+    <rect x="${ML}" y="4" width="12" height="10" fill="${pal[0]}" stroke="rgba(0,0,0,.2)"/><text x="${ML+16}" y="9" dominant-baseline="central" font-size="11" font-weight="700" fill="#1c483c">${S.m[0]}月</text>
+    <rect x="${ML+64}" y="4" width="12" height="10" fill="${pal[1]}" stroke="rgba(0,0,0,.2)"/><text x="${ML+80}" y="9" dominant-baseline="central" font-size="11" font-weight="700" fill="#1c483c">${S.m[1]}月</text>
+    <rect x="${ML+128}" y="4" width="12" height="10" fill="${pal[2]}" stroke="rgba(0,0,0,.2)"/><text x="${ML+144}" y="9" dominant-baseline="central" font-size="11" font-weight="700" fill="#1c483c">${S.m[2]}月</text>
+    ${rows}
+    <text x="${ML}" y="${H-6}" font-size="10.5" fill="#44625b">每條寬度為該件數在${S.season}季的筆數，色塊為各月占比。</text>
+  </svg>`;
+}
+
+function drawLogic(r){
+  const body=$('logicBody'),tag=$('logicTag');
+  if(!r.N){
+    tag.textContent='待選作品';
+    body.innerHTML=`<div class="step-box"><p style="margin:0;color:var(--ink-soft)">尚未放置作品。點選右側任一作品或左側「快捷情境」後，這裡會即時展開 <strong>① 季節投票與平手決勝 → ② 三段 <code>key</code> 分數拆解 → ③ 歷史百分位與切點圖 → ④ 敏感度距離</strong>。</p></div>`;
+    return;
+  }
+  const S=STY[r.season];
+  const isTie=r.tiedKeys.length>1;
+  tag.textContent=`key = ${fmt(r.key)}`;
+
+  // 步驟 1：類別卡片
+  const catCards=KEYS.map(k=>{
+    const st=STY[k],cnt=r.byS[k],pct=(cnt/r.N*100).toFixed(1);
+    const fIdx=r.first[k];
+    const isWin=k===r.season;
+    const isTied=isTie&&r.tiedKeys.includes(k);
+    const badge=isWin?(isTie?'勝（先放）':'勝出'):(isTied?'平手':'');
+    return`<div class="cat-card${isWin?' win':''}${!isWin&&isTied?' tied':''}" style="--c:${st.c};--c-txt:${st.txt}">
+      <div class="cat-card-name"><span>${esc(st.short)} (${k})</span><span>${badge}</span></div>
+      <div class="cat-card-num">${cnt}<small style="font-size:12px;font-weight:600;color:var(--ink-soft)"> 件</small></div>
+      <div class="cat-card-sub">占比 ${pct}%｜首放 ${fIdx!==undefined?'#'+(fIdx+1):'—'}</div>
+    </div>`;
+  }).join('');
+  const tieText=isTie
+    ?`<strong>平手決勝：</strong>${r.tiedKeys.map(k=>`${STY[k].short}(${r.byS[k]}件, 首放#${r.first[k]+1})`).join(' ＝ ')} → 比較首放順序，<strong>${S.short} (#${r.first[r.season]+1})</strong> 較早放入，勝出為 <strong>${S.season}季（${S.m.join('、')} 月）</strong>。`
+    :`<strong>無平手：</strong>${S.short} (${r.byS[r.season]} 件，占 ${(r.purity*100).toFixed(1)}%) 票數最高 → 進入 <strong>${S.season}季（${S.m.join('、')} 月）</strong>。`;
+
+  // 步驟 2：明細表
+  const itemRows=r.traceItems.map(it=>{
+    const st=STY[it.w.s];
+    const weightPct=(it.n/r.N*100).toFixed(1);
+    return`<tr>
+      <th scope="row" class="mono">#${it.order+1}</th>
+      <td>${esc(it.w.name)}</td>
+      <td data-label="類別" style="color:${st.txt};font-weight:700">${st.k} ${esc(st.short)}</td>
+      <td data-label="數量" class="num">${it.n}</td>
+      <td data-label="混色占比" class="num">${weightPct}%</td>
+      <td data-label="固定 hᵢ" class="num">${it.h.toFixed(6)}</td>
+      <td data-label="nᵢ×hᵢ" class="num">${it.hContrib.toFixed(6)}</td>
+    </tr>`;
+  }).join('');
+
+  // 步驟 3：敏感度距離
+  const d33=r.f-1/3,d67=r.f-2/3;
+  const lowSens=r.idx===0
+    ?`<strong>往「${S.m[1]} 月」距離：</strong>需上升 <strong>+${((1/3-r.f)*100).toFixed(1)}%</strong>（約 ${Math.max(1,Math.ceil((1/3-r.f)*r.hn))} 筆低於目前分數的紀錄）`
+    :`<strong>距「${S.m[0]} 月」切點 P33：</strong>高出 <strong>+${(d33*100).toFixed(1)}%</strong>（切點 ${esc(decLabel(r.p33Key))}）`;
+  const highSens=r.idx===2
+    ?`<strong>距「${S.m[1]} 月」切點 P67：</strong>高出 <strong>+${(d67*100).toFixed(1)}%</strong>（切點 ${esc(decLabel(r.p67Key))}）`
+    :`<strong>往「${S.m[2]} 月」距離：</strong>需上升 <strong>+${((2/3-r.f)*100).toFixed(1)}%</strong>（約 ${Math.max(1,Math.ceil((2/3-r.f)*r.hn))} 筆；切點 ${esc(decLabel(r.p67Key))}）`;
+
+  const sStats=seasonStats(r.season);
+  const byNSvg=drawByNSvg(sStats,r.N);
+
+  body.innerHTML=`
+    <div class="step-box">
+      <div class="step-hdr">
+        <h3 class="step-title"><span class="step-num">1</span>季節判定（四類等權向量計數）</h3>
+        <span class="step-badge${isTie?' tie':''}">${isTie?'觸發平手決勝':'直接勝出'}</span>
+      </div>
+      <div class="cat-cards">${catCards}</div>
+      <p class="decision-line${isTie?' tie':''}">${tieText}</p>
+    </div>
+
+    <div class="step-box">
+      <div class="step-hdr">
+        <h3 class="step-title"><span class="step-num">2</span>綜合分數 <code>key</code> 拆解（三段字典序整數）</h3>
+        <span class="step-badge">權重：件數 ≫ 純度 ≫ 尾數</span>
+      </div>
+      <div class="formula-bar">key = N × 10,000,000 + round(purity × 1,000) × 1,000 + floor((Σ nᵢ·hᵢ mod 1) × 999)</div>
+      <div class="key-parts">
+        <div class="key-part p1">
+          <div class="key-part-label">① 第一順位｜件數 N</div>
+          <div class="key-part-expr">${r.N} × 10,000,000</div>
+          <div class="key-part-val">${fmt(r.partN)}</div>
+        </div>
+        <div class="key-part p2">
+          <div class="key-part-label">② 第二順位｜主類純度 purity</div>
+          <div class="key-part-expr">round(${r.purity.toFixed(4)} × 1000) × 1,000<br>= ${r.purityScaled} × 1,000</div>
+          <div class="key-part-val">${fmt(r.partP)}</div>
+        </div>
+        <div class="key-part p3">
+          <div class="key-part-label">③ 第三順位｜黃金比例尾數</div>
+          <div class="key-part-expr">Σ(n·h) = ${r.hs.toFixed(6)} → mod 1 = ${r.hsFrac.toFixed(6)}<br>floor(× 999)</div>
+          <div class="key-part-val">${fmt(r.partH)}</div>
+        </div>
+      </div>
+      <div class="key-total">
+        <span>${fmt(r.partN)} + ${fmt(r.partP)} + ${fmt(r.partH)}</span>
+        <b>key = ${fmt(r.key)}</b>
+      </div>
+      <details>
+        <summary>展開壓台明細與各作品雜湊 hᵢ 貢獻（${r.traceItems.length} 種 / ${r.N} 件）</summary>
+        <div class="details-body">
+          <div tabindex="0" role="region" aria-label="壓台作品明細與雜湊貢獻" class="table-wrapper" style="max-block-size:240px">
+            <table class="resp">
+              <thead>
+                <tr>
+                  <th scope="col">順序</th>
+                  <th scope="col">作品名</th>
+                  <th scope="col">類別</th>
+                  <th scope="col">數量 n</th>
+                  <th scope="col">混色占比</th>
+                  <th scope="col">固定 hᵢ</th>
+                  <th scope="col">nᵢ×hᵢ</th>
+                </tr>
+              </thead>
+              <tbody>${itemRows}</tbody>
+            </table>
+          </div>
+          <p style="margin:6px 0 0;font-size:12px">Σ(nᵢ×hᵢ) = <code>${r.hs.toFixed(6)}</code>，取小數部分 <code>${r.hsFrac.toFixed(6)}</code>，乘以 999 無條件捨去得 <code>${r.partH}</code>。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="step-box">
+      <div class="step-hdr">
+        <h3 class="step-title"><span class="step-num">3</span>本季歷史百分位排名（<code>monthOf</code>）</h3>
+        <span class="step-badge">${S.season}季 ${S.m.join('／')} 月｜參考 ${fmt(r.hn)} 筆</span>
+      </div>
+      <div class="formula-bar">f = (less + 0.5 × eq) / hn = (${fmt(r.less)} + 0.5 × ${fmt(r.eq)}) / ${fmt(r.hn)} = ${(r.f*100).toFixed(2)}%　（大於此分 ${fmt(r.greater)} 筆）</div>
+      <div class="chart-box">
+        ${drawRankSvg(r)}
+        <p class="chart-caption">切點解碼：P33 對應 <code>${esc(decLabel(r.p33Key))}</code>（key ${r.p33Key!==null?fmt(r.p33Key):'—'}），P67 對應 <code>${esc(decLabel(r.p67Key))}</code>（key ${r.p67Key!==null?fmt(r.p67Key):'—'}）。</p>
+      </div>
+      <div class="sensitivity">
+        <div class="sens-item">${lowSens}</div>
+        <div class="sens-item">${highSens}</div>
+      </div>
+      <details>
+        <summary>展開「${S.season}季各件數 N 在三月間的實際落點」圖表</summary>
+        <div class="details-body">
+          <div class="chart-box">${byNSvg}</div>
+        </div>
+      </details>
+    </div>`;
+}
+
+/* ===== 四季歷史池均衡表 ===== */
+function drawSeasonTable(activeSeason){
+  const tbody=$('seasonTbody');
+  const rows=KEYS.map(k=>{
+    const S=STY[k],st=seasonStats(k);
+    const tot=st.hn||1;
+    const p0=(st.buckets[0]/tot*100).toFixed(1);
+    const p1=(st.buckets[1]/tot*100).toFixed(1);
+    const p2=(st.buckets[2]/tot*100).toFixed(1);
+    const isAct=k===activeSeason;
+    const c0=k==='Q'?'#f3b8d4':k==='O'?'#9cd0c7':k==='E'?'#f5e48d':'#a8d4ea';
+    const c2=k==='Q'?'#8a2454':k==='O'?'#16473f':k==='E'?'#8a6800':'#1d5c7c';
+    return`<tr class="${isAct?'active-row':''}">
+      <th scope="row" style="color:${S.txt}">${S.season}季・${esc(S.short)} (${S.m.join(',')})${isAct?' ◄':''}</th>
+      <td data-label="筆數" class="num">${fmt(st.hn)} / ${HIST_MAX}</td>
+      <td data-label="P33 切點" class="mono">${esc(decLabel(st.p33Key))}</td>
+      <td data-label="P67 切點" class="mono">${esc(decLabel(st.p67Key))}</td>
+      <td data-label="三月分布">
+        <div class="balance-mini" aria-hidden="true">
+          <i style="width:${p0}%;background:${c0}"></i>
+          <i style="width:${p1}%;background:${S.c}"></i>
+          <i style="width:${p2}%;background:${c2}"></i>
+        </div>
+        <span class="balance-txt">${S.m[0]}:${p0}%｜${S.m[1]}:${p1}%｜${S.m[2]}:${p2}%</span>
+      </td>
+    </tr>`;
+  }).join('');
+  tbody.innerHTML=rows;
+}
+
+/* ===== 籃子與相簿 ===== */
+function drawChips(){
+  const c=$('chips');c.textContent='';
+  const on=works.filter(w=>w.n>0).sort((a,b)=>a.t-b.t);
+  const totalN=on.reduce((s,w)=>s+w.n,0);
+  $('basketCount').textContent=`${on.length} 種 / ${totalN} 件`;
+  if(!on.length){c.innerHTML='<span class="empty">還沒有作品</span>';return}
+  on.forEach((w,idx)=>{
+    const S=STY[w.s];
+    const d=document.createElement('div');d.className='chip';
+    d.style.setProperty('--c-txt',S.txt);
+    const ord=document.createElement('span');ord.className='ord';ord.textContent='#'+(idx+1);d.appendChild(ord);
+    if(w.img){const i=document.createElement('img');i.src=w.img;i.alt='';d.appendChild(i)}
+    const t=document.createElement('span');t.textContent=(w.name||w.author)+' ×'+w.n;d.appendChild(t);
+    const b=document.createElement('button');b.type='button';b.textContent='−';
+    b.setAttribute('aria-label','少放一件 '+(w.name||w.author));
+    b.addEventListener('click',()=>dec(w));
+    d.appendChild(b);
+    c.appendChild(d);
+  });
+}
+
+const tiles=new Map();
+function inc(w){if(!w.n)w.t=++stamp;w.n++;refresh()}
+function dec(w){if(w.n>0){w.n--;refresh()}}
+
+function buildFilterPills(){
+  const box=$('filterPills');
+  const opts=[{k:'ALL',n:`全部 (${works.length})`,c:'#1c483c',fg:'#fff'}].concat(
+    KEYS.map(k=>({k,n:`${k} ${STY[k].short} (${works.filter(w=>w.s===k).length})`,c:k==='Q'?STY[k].txt:STY[k].c,fg:STY[k].fg}))
+  );
+  box.textContent='';
+  opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='fpill'+(activeFilter===o.k?' on':'');
+    b.style.setProperty('--c',o.c);
+    b.style.setProperty('--fg',o.fg);
+    b.setAttribute('aria-pressed',String(activeFilter===o.k));
+    b.textContent=o.n;
+    b.addEventListener('click',()=>{activeFilter=o.k;buildFilterPills();buildGallery();refreshCounts()});
+    box.appendChild(b);
+  });
+}
+
+function buildGallery(){
+  const g=$('gallery');g.textContent='';
+  tiles.clear();
+  const q=searchQuery.trim().toLowerCase();
+  let shown=0;
+  KEYS.forEach(k=>{
+    if(activeFilter!=='ALL'&&activeFilter!==k)return;
+    const S=STY[k];
+    const arr=works.filter(w=>{
+      if(w.s!==k)return false;
+      if(!q)return true;
+      return `${w.name} ${w.mat} ${w.desc} ${w.file}`.toLowerCase().includes(q);
+    });
+    if(!arr.length)return;
+    shown+=arr.length;
+    const sec=document.createElement('section');sec.className='grp';
+    sec.style.setProperty('--c-txt',S.txt);
+    const h3=document.createElement('h3');
+    h3.innerHTML=`${esc(S.n)} <small>${arr.length} 件</small><small class="adm">${S.season}季（${S.m.join('、')} 月）</small>`;
+    sec.appendChild(h3);
+    const grid=document.createElement('div');grid.className='grid';
+    arr.forEach(w=>{
+      const b=document.createElement('button');b.type='button';b.className='tile';
+      b.style.setProperty('--c',S.c);
+      b.setAttribute('aria-label',`加入 ${w.name}，${S.n}`);
+      b.innerHTML=(w.img?`<img src="${w.img}" alt="" width="122" height="122" loading="lazy">`:'<div class="ph">待拍照</div>')+
+        `<span class="cnt"></span><div class="cap"><b>${esc(w.name)}</b><span class="meta-line">${esc(w.mat)}</span><span class="hash-tag adm">h=${w.h.toFixed(3)}</span></div>`;
+      b.addEventListener('click',()=>inc(w));
+      b.addEventListener('contextmenu',e=>{e.preventDefault();dec(w)});
+      grid.appendChild(b);tiles.set(w,b);
+    });
+    sec.appendChild(grid);g.appendChild(sec);
+  });
+  if(!shown){
+    const p=document.createElement('p');p.className='empty';p.textContent='沒有符合條件的作品，請清除搜尋或切換分類。';
+    g.appendChild(p);
+  }
+  $('galleryCount').textContent=`顯示 ${shown} / ${works.length} 件`;
+}
+
+function refreshCounts(){
+  tiles.forEach((b,w)=>{
+    b.classList.toggle('on',w.n>0);
+    b.querySelector('.cnt').textContent=w.n||'';
+  });
+}
+
+function refresh(){
+  const r=calc();
+  drawWheel(r);
+  drawResult(r);
+  drawChips();
+  drawLogic(r);
+  drawSeasonTable(r.season||null);
+  refreshCounts();
+  if(!$('recinfo').textContent){
+    setStatus(`已新增模擬紀錄 ${recorded} 筆（目前為${poolSource==='live'?'主遊戲唯讀快照':'獨立模擬池'}）。`);
+  }
+}
+
+/* ===== 快捷驗證情境 ===== */
+function clearAll(){works.forEach(w=>w.n=0)}
+function addByCat(k,count,offset=0){
+  const pool=works.filter(w=>w.s===k);
+  for(let i=0;i<count;i++){
+    const w=pool[(i+offset)%pool.length];
+    if(!w.n)w.t=++stamp;
+    w.n++;
+  }
+}
+
+$('clear').addEventListener('click',()=>{clearAll();refresh()});
+$('rec').addEventListener('click',()=>{
+  const r=calc();if(!r.N){setStatus('壓台還沒有作品，無法記錄。');return}
+  const a=hist[r.season];a.push(r.key);if(a.length>HIST_MAX)a.shift();
+  recorded++;
+  setStatus(`已模擬壓下並加入 ${STY[r.season].season}季（本次為 ${r.m} 月，key ${fmt(r.key)}；累計 ${recorded} 筆）。`);
+  refresh();
+});
+$('sim50').addEventListener('click',()=>simulateBatch(50));
+$('sim500').addEventListener('click',()=>simulateBatch(500));
+$('loadLive').addEventListener('click',loadLiveHistory);
+$('resetSeed').addEventListener('click',()=>{seed();setStatus(`已重置為預設模擬池（rng32:${SEED_NUM}，${SEED_PLAYS} 筆）。`);refresh()});
+
+$('preset1').addEventListener('click',()=>{clearAll();addByCat('S',1);refresh()});
+$('presetTie').addEventListener('click',()=>{clearAll();addByCat('Q',2);addByCat('O',2);refresh()});
+$('presetEq4').addEventListener('click',()=>{clearAll();addByCat('E',1);addByCat('Q',1);addByCat('O',1);addByCat('S',1);refresh()});
+$('preset8').addEventListener('click',()=>{clearAll();addByCat('Q',3);addByCat('O',2);addByCat('E',2);addByCat('S',1);refresh()});
+
+$('searchForm').addEventListener('submit',e=>e.preventDefault());
+$('searchInput').addEventListener('input',e=>{searchQuery=e.target.value;buildGallery();refreshCounts()});
+
+function setShow(v){SHOW=v;$('adm').checked=v;document.body.classList.toggle('nomonth',!v);refresh()}
+$('adm').addEventListener('change',e=>setShow(e.target.checked));
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='m'||e.key==='M')setShow(!SHOW);
+});
+
+seed();
+buildFilterPills();
+buildGallery();
+// 預設先放一組「平手決勝（2Q + 2O）」示範，一打開就能看到完整計算邏輯，清空即可自行試玩
+addByCat('Q',2);addByCat('O',2);
+refresh();
+
+window.__works=works;
+window.__calc=calc;
+window.__hist=hist;
+window.__evalSel=evalSel;
+window.__evalSelDetail=evalSelDetail;
+window.__monthOf=monthOf;
+window.__monthOfDetail=monthOfDetail;
+window.__decodeKey=decodeKey;
+window.__seasonStats=seasonStats;
+</script>
+</body>
+</html>
