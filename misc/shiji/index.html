@@ -808,7 +808,7 @@ const URL_PARAMS=new URLSearchParams(location.search);
 const KIOSK=URL_PARAMS.get('kiosk')==='1'||URL_PARAMS.get('kiosk')==='true';
 const BOOT_AT=performance.now();
 const KIOSK_RELOAD_MS=2*60*60*1000;
-const DEF={minSize:.06,ignoreTop:.15,fistT:1.25,openT:1.5,zx:.12,zy0:.12,zy1:.82,cam:'',shareBase:''};
+const DEF={minSize:.08,ignoreTop:.08,fistT:1.26,openT:1.4,zx:.14,zy0:.12,zy1:.91,cam:'',shareBase:''};
 const ST=Object.assign({},DEF);
 try{Object.assign(ST,JSON.parse(localStorage.getItem('shiji-settings')||'{}'))}catch(e){}
 if(URL_PARAMS.get('shareBase'))ST.shareBase=URL_PARAMS.get('shareBase');
@@ -1315,7 +1315,7 @@ const PR={cx:640,w:340,innerW:296,wallH:240,platenY:700,topY:116,ramRestY:210,ra
 const SHUFFLE_BTN={cx:404,cy:500,r:48,w:96,h:96,hover:0,pulse:0};
 // 左右兩側自由星圖區域（不依四大類切分區塊、不顯示分類文字）
 let SIDE_AREAS={},SIDE_GRID={cols:2,rows:5};
-// 畫面上隨機長出的 19 張大作品卡（左 10 + 右 9）與星圖連線邊
+// 畫面上隨機長出的 20 張大作品卡（左 10 + 右 10）與星圖連線邊
 let scatteredSlots=[],constellationEdges=[];
 
 function rotHalfExt(w,h,rot){
@@ -1366,15 +1366,16 @@ let tl=null,shineTw=null,tearTw=null;
 const hands=new Map(),parts=[],pixelConverge=[],pixelFlowers=[],sparkles=[],confettiPixels=[];
 let msg='',msgT=0,showVideo=true,hudOn=false,introOn=true,calibOn=false,adminOn=false,dirty=false,pointerOverUi=false;
 let landmarker=null,camOn=false,camReconnecting=false,camRetryCount=0,lastCamFrameAt=performance.now();
-let lastVT=-1,fps=60,hudT=0,dets=[],lastSeen=performance.now(),nid=0,acc=0;
+let lastVT=-1,fps=60,detFps=0,hudT=0,dets=[],lastSeen=performance.now(),nid=0,acc=0;
+let camFrameSeq=0,lastDetSeq=-1,lastDetTs=0,detRunning=false,camStreamGen=0,hasRVFC=false;
 let attractAlpha=0,runtimeErrCount=0,lastErrAt=0;
 
 const CAT_WALL=0x0001,CAT_PLATEN=0x0004,CAT_TILE=0x0008,CAT_HELD=0x0010;
 const MASK_FREE=CAT_WALL|CAT_PLATEN|CAT_TILE;
 
-/* ===== 19 張大照片自由散落（無文字分區，僅保留背後小色塊）＋ 最小生成樹星圖連線 ===== */
-function pick19MixedWorks(){
-  // 確保四大色都有代表，但完全打散混排，總數固定為 19 件（左 10、右 9）
+/* ===== 20 張大照片自由散落（無文字分區，僅保留背後小色塊）＋ 最小生成樹星圖連線 ===== */
+function pick20MixedWorks(){
+  // 確保四大色都有代表，但完全打散混排，總數固定為 20 件（左 10、右 10）
   const picked=[],used=new Set();
   const minByCat={Q:5,O:4,E:5,S:3};
   KEYS.forEach(k=>{
@@ -1384,8 +1385,8 @@ function pick19MixedWorks(){
     }
   });
   const rest=shuffleArr(works.filter(w=>w.imgSrc&&!used.has(w)));
-  while(picked.length<19&&rest.length)picked.push(rest.shift());
-  return shuffleArr(picked).slice(0,19);
+  while(picked.length<20&&rest.length)picked.push(rest.shift());
+  return shuffleArr(picked).slice(0,20);
 }
 
 function buildSideConstellation(slots){
@@ -1500,7 +1501,7 @@ function scatterSideWorks(chosen,area,animateGrow){
 }
 
 function regenerateAllWorks(withFx=true){
-  // 壓台上的作品（b.onPress）100% 保留，其餘散落卡片全部重新隨機長出 19 張大照片
+  // 壓台上的作品（b.onPress）100% 保留，其餘散落卡片全部重新隨機長出 20 張大照片
   if(engine){
     [...dyn].forEach(b=>{
       if(!b.onPress&&!b.heldBy){
@@ -1515,9 +1516,9 @@ function regenerateAllWorks(withFx=true){
     });
     SHUFFLE_BTN.pulse=1;
   }
-  const all19=pick19MixedWorks();
-  const leftSlots=scatterSideWorks(all19.slice(0,10),SIDE_AREAS.L,withFx);
-  const rightSlots=scatterSideWorks(all19.slice(10,19),SIDE_AREAS.R,withFx);
+  const all20=pick20MixedWorks();
+  const leftSlots=scatterSideWorks(all20.slice(0,10),SIDE_AREAS.L,withFx);
+  const rightSlots=scatterSideWorks(all20.slice(10,20),SIDE_AREAS.R,withFx);
   scatteredSlots=[...leftSlots,...rightSlots];
   constellationEdges=[
     ...buildSideConstellation(leftSlots),
@@ -1580,7 +1581,7 @@ function resize(){
   SHUFFLE_BTN.w=PR.crankR*2;
   SHUFFLE_BTN.h=PR.crankR*2;
 
-  // 兩側無文字、無四大分區的大照片星圖空間（左 10 張、右 9 張，共 19 張）
+  // 兩側無文字、無四大分區的大照片星圖空間（左 10 張、右 10 張，共 20 張）
   const edgeM=clamp(W*0.012,10,18);
   const sideGap=clamp(W*0.014,10,20);
   const leftX0=edgeM,leftX1=Math.max(leftX0+160,SHUFFLE_BTN.cx-SHUFFLE_BTN.r-14-sideGap);
@@ -1963,7 +1964,7 @@ function packRect(){
 
 function updateHand(h,dt){
   const ox=h.x,oy=h.y;
-  if(h.kind==='mouse'){h.x=h.tx;h.y=h.ty}else{const k=Math.min(1,dt*18);h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k}
+  if(h.kind==='mouse'){h.x=h.tx;h.y=h.ty}else{const k=Math.min(1,dt*28);h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k}
   h.vx=h.vx*.7+(h.x-ox)/dt*.3;h.vy=h.vy*.7+(h.y-oy)/dt*.3;
   const closed=h.closed;h.closed=false;
 
@@ -3079,7 +3080,7 @@ function drawShijiBackdrop(c,w,h,t,opts={}){
   c.restore();
 }
 
-/* ===== 繪製：19 張大照片星圖（無文字分區、僅保留照片背後分類小色塊＋乾淨星圖連線） ===== */
+/* ===== 繪製：20 張大照片星圖（無文字分區、僅保留照片背後分類小色塊＋乾淨星圖連線） ===== */
 function drawScatteredWorks(counts,t){
   // 1. 優雅的粉紫星圖連線（Prim MST，連接左右兩側作品卡片，呼應形象照牆與邀請卡）
   ctx.save();
@@ -3104,7 +3105,7 @@ function drawScatteredWorks(counts,t){
   });
   ctx.restore();
 
-  // 2. 逐張繪製 19 張原比例大照片（乾淨白框相片＋背後一塊分類小顏色，完全無裁切、無文字分區！）
+  // 2. 逐張繪製 20 張原比例大照片（乾淨白框相片＋背後一塊分類小顏色，完全無裁切、無文字分區！）
   scatteredSlots.forEach(sl=>{
     if(sl.grow<=0.02)return;
     const w=sl.work,S0=STY[sl.cat];
@@ -4394,16 +4395,27 @@ function drawGame(t,now){
   }
 }
 
-/* ===== 手勢辨識（MediaPipe HandLandmarker＋W4 鏡頭停滯自癒＋W8 有效操作區才刷新 lastSeen） ===== */
+/* ===== 手勢辨識（MediaPipe HandLandmarker＋rVFC 即時逐幀＋W4 鏡頭停滯自癒＋W8 有效操作區才刷新 lastSeen） ===== */
 function detect(now){
-  if(camOn&&!camReconnecting&&!introOn&&video.readyState>=2&&video.currentTime===lastVT&&(now-lastCamFrameAt>3000)){
+  if(detRunning)return;
+  const isNew=hasRVFC?(camFrameSeq!==lastDetSeq):(video.currentTime!==lastVT);
+  if(camOn&&!camReconnecting&&!introOn&&video.readyState>=2&&!isNew&&(now-lastCamFrameAt>3000)){
     scheduleCamReconnect('鏡頭畫面停滯，正在自動重連……');
     return;
   }
-  if(!landmarker||video.readyState<2||!video.videoWidth||video.currentTime===lastVT)return;
+  if(!landmarker||video.readyState<2||!video.videoWidth||!isNew)return;
   lastVT=video.currentTime;
+  lastDetSeq=camFrameSeq;
   lastCamFrameAt=now;
-  let r;try{r=landmarker.detectForVideo(video,now)}catch(e){return}
+  const ts=Math.max(now,lastDetTs+0.01);
+  if(lastDetTs>0){
+    const detDt=(ts-lastDetTs)/1000;
+    if(detDt>0&&detDt<1)detFps=detFps?detFps*0.85+(1/detDt)*0.15:(1/detDt);
+  }
+  lastDetTs=ts;
+  detRunning=true;
+  let r;
+  try{r=landmarker.detectForVideo(video,ts)}catch(e){return}finally{detRunning=false}
   const asp=(video.videoWidth||16)/(video.videoHeight||9);
   dets=(r.landmarks||[]).map(lm=>{
     let px=0,py=0;[0,5,9,13,17].forEach(j=>{px+=lm[j].x;py+=lm[j].y});px/=5;py/=5;
@@ -4484,7 +4496,7 @@ function loop(now){
       hudT=.25;
       const n=[...hands.values()].filter(h=>h.kind==='cam').length;
       hud.textContent=hudOn&&!calibOn&&!introOn?
-        `鏡頭 ${camOn?(camReconnecting?'重連中':(landmarker?'開':'載入中')):'關'} · 手 ${n}（共 ${dets.length}） · 場上 ${scatteredSlots.length} 件 · ${Math.round(fps)} fps${KIOSK?' · KIOSK':''}\nF 全螢幕　S 靜音　V 鏡頭　C 校正/QR網址　M 後台　N 換一批　R 重來　G 隨機壓包　P 重播　O 手機頁　H 隱藏`:'';
+        `鏡頭 ${camOn?(camReconnecting?'重連中':(landmarker?`開 ${Math.round(detFps)} Hz`:'載入中')):'關'} · 手 ${n}（共 ${dets.length}） · 場上 ${scatteredSlots.length} 件 · ${Math.round(fps)} fps${KIOSK?' · KIOSK':''}\nF 全螢幕　S 靜音　V 鏡頭　C 校正/QR網址　M 後台　N 換一批　R 重來　G 隨機壓包　P 重播　O 手機頁　H 隱藏`:'';
     }
   }catch(err){
     console.error('[Shiji loop]',err);
@@ -4526,12 +4538,23 @@ async function startCam(deviceId){
     throw new Error('瀏覽器不允許在此網址開啟鏡頭（請使用 localhost 或 HTTPS）');
   }
   if(video.srcObject)video.srcObject.getTracks().forEach(t=>{t.onended=null;t.stop()});
-  // W8 效能優化：鏡頭擷取降為 640×360，大幅降低主執行緒偵測負擔
-  const v={width:{ideal:640},height:{ideal:360}};
+  // W8 效能優化：維持 640×360 低延遲擷取，並請求最高 60fps 提升偵測頻率（相容 30fps 鏡頭）
+  const v={width:{ideal:640},height:{ideal:360},frameRate:{ideal:60}};
   if(deviceId)v.deviceId={exact:deviceId};else v.facingMode='user';
   const st=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
   video.srcObject=st;await video.play();
-  camOn=true;camReconnecting=false;camRetryCount=0;lastVT=-1;lastCamFrameAt=performance.now();
+  const gen=++camStreamGen;
+  camOn=true;camReconnecting=false;camRetryCount=0;lastVT=-1;camFrameSeq=0;lastDetSeq=-1;detFps=0;lastCamFrameAt=performance.now();
+  hasRVFC=typeof video.requestVideoFrameCallback==='function';
+  if(hasRVFC){
+    const onCamFrame=()=>{
+      if(gen!==camStreamGen||!camOn)return;
+      camFrameSeq++;
+      detect(performance.now());
+      if(gen===camStreamGen&&camOn)video.requestVideoFrameCallback(onCamFrame);
+    };
+    video.requestVideoFrameCallback(onCamFrame);
+  }
   const track=st.getVideoTracks()[0];
   if(track){
     track.onended=()=>{scheduleCamReconnect('鏡頭訊號中斷，正在自動重連……')};
