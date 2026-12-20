@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>肆季・Try at will｜四季壓卡片</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23287C70'/><path d='M50 10 L60 38 L90 42 L66 60 L74 90 L50 72 L26 90 L34 60 L10 42 L40 38 Z' fill='%23F0B4D0'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,9 +247,46 @@ small,.note{font-size:16px;color:var(--ink-soft);line-height:1.55}
 
 /* ===== 底部 HUD 與後台預覽 ===== */
 #hud{
-  position:fixed;left:16px;bottom:8px;font-size:16px;line-height:1.4;font-weight:600;
+  position:fixed;left:16px;bottom:52px;font-size:16px;line-height:1.4;font-weight:600;
   color:rgba(28,72,60,.74);z-index:3;pointer-events:none;white-space:pre;
 }
+#bgmDock{
+  position:fixed;left:12px;bottom:6px;z-index:4;
+  display:flex;align-items:center;gap:7px;height:36px;padding:0 9px 0 0;
+  background:rgba(252,251,251,.92);border:1.5px solid var(--teal-soft);
+  box-shadow:3px 3px 0 var(--pink);border-radius:2px;
+  font-size:13px;font-weight:700;color:var(--teal-deep);
+}
+#bgmDock.is-open .bgm-frame{
+  position:fixed;left:12px;bottom:48px;width:240px;height:135px;
+  border:2px solid var(--teal-deep);box-shadow:4px 4px 0 var(--pink);
+  transform:none;border-radius:2px;
+}
+.bgm-frame{
+  position:relative;width:64px;height:36px;overflow:hidden;flex:none;background:#1c3530;
+}
+.bgm-frame-inner{
+  position:absolute;left:0;bottom:0;width:200px;height:113px;
+  transform:scale(0.32);transform-origin:bottom left;
+}
+#bgmDock.is-open .bgm-frame-inner{
+  position:static;width:100%;height:100%;transform:none;
+}
+.bgm-frame iframe{width:100%;height:100%;border:0;display:block}
+#bgmBtn,#bgmExpand{
+  min-height:0!important;padding:3px 8px!important;font-size:13px!important;font-weight:800;
+  border:1px solid var(--teal-soft)!important;background:#fff!important;color:var(--teal-deep)!important;
+  box-shadow:none!important;line-height:1.2;border-radius:2px;cursor:pointer;transform:none!important;
+}
+#bgmBtn:hover,#bgmExpand:hover{background:var(--pink-glow)!important}
+#bgmBtn[aria-pressed="true"]{background:var(--pink-glow)!important;color:var(--ink-soft)!important}
+#bgmTitle{
+  max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--teal-deep);text-decoration:none;font-size:12.5px;font-weight:700;
+}
+#bgmTitle:hover{text-decoration:underline}
+body:has(#result:not([hidden])) #bgmDock,body:has(#calib:not([hidden])) #bgmDock,body:has(#qrZoom:not([hidden])) #bgmDock,body:has(#intro:not([hidden])) #bgmDock{pointer-events:none}
+@media (max-width:860px){#bgmTitle{max-width:110px}}
 #adminBox{
   position:fixed;left:16px;top:76px;z-index:8;
   width:min(500px,calc(100vw - 32px));max-height:calc(100vh - 96px);
@@ -719,6 +757,13 @@ body.kiosk-mode #dl,body.kiosk-mode a.back{display:none!important}
     </div>
   </div>
 
+  <div id="bgmDock" aria-label="背景音樂播放器">
+    <div class="bgm-frame"><div class="bgm-frame-inner"><div id="ytBgmMount"></div></div></div>
+    <button type="button" id="bgmBtn" aria-pressed="false" title="切換背景音樂靜音（B）">♪ 開</button>
+    <a id="bgmTitle" href="https://youtu.be/L04qsHpwh60" target="_blank" rel="noopener" title="a quiet playlist for a quiet heart — Pretty Little Days">a quiet playlist · Pretty Little Days</a>
+    <button type="button" id="bgmExpand" aria-expanded="false" title="展開／收合 YouTube 播放器">▲</button>
+  </div>
+
   <div id="hud" aria-hidden="true"></div>
 </main>
 
@@ -808,7 +853,7 @@ const URL_PARAMS=new URLSearchParams(location.search);
 const KIOSK=URL_PARAMS.get('kiosk')==='1'||URL_PARAMS.get('kiosk')==='true';
 const BOOT_AT=performance.now();
 const KIOSK_RELOAD_MS=2*60*60*1000;
-const DEF={minSize:.08,ignoreTop:.08,fistT:1.26,openT:1.4,zx:.14,zy0:.12,zy1:.91,cam:'',shareBase:''};
+const DEF={minSize:.08,ignoreTop:.08,fistT:1.26,openT:1.4,zx:.14,zy0:.12,zy1:.91,bgmVol:100,cam:'',shareBase:''};
 const ST=Object.assign({},DEF);
 try{Object.assign(ST,JSON.parse(localStorage.getItem('shiji-settings')||'{}'))}catch(e){}
 if(URL_PARAMS.get('shareBase'))ST.shareBase=URL_PARAMS.get('shareBase');
@@ -1118,6 +1163,7 @@ const SFX=(()=>{
     if(master&&ac){master.gain.setTargetAtTime(muted?0:0.28,ac.currentTime,0.03)}
     if(muted&&hydGain&&ac){hydGain.gain.setTargetAtTime(0,ac.currentTime,0.03)}
     updateBtn();
+    if(typeof BGM==='object'&&BGM.setGlobalMuted)BGM.setGlobalMuted(muted);
   }
   function unlock(){ensure();updateBtn()}
   function thunk(){
@@ -1254,6 +1300,127 @@ const SFX=(()=>{
 })();
 const rng32=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const $=id=>document.getElementById(id);
+
+/* ===== 背景音樂模組（官方 YouTube IFrame API：a quiet playlist for a quiet heart） ===== */
+const BGM=(()=>{
+  const VIDEO_ID='L04qsHpwh60';
+  let apiLoading=false,player=null,ready=false,playing=false,wantPlay=false;
+  let localMuted=false,globalMuted=false,lastErr=null;
+  const isMuted=()=>localMuted||globalMuted;
+  const targetVol=()=>clamp(Math.round(ST.bgmVol??100),0,100);
+  function updateUi(){
+    const btn=$('bgmBtn'),ttl=$('bgmTitle');
+    if(btn){
+      btn.setAttribute('aria-pressed',isMuted()?'true':'false');
+      btn.textContent=isMuted()?'🔇 靜音':'♪ 開';
+    }
+    if(ttl&&lastErr!==null){
+      if(lastErr===153&&location.protocol==='file:'){
+        ttl.textContent='請用本機伺服器或線上網址開啟';
+        ttl.title='file:// 模式不會送出 HTTP Referer，YouTube 會報錯誤 153；改用 localhost 或 https://bb.thuid.net/misc/shiji/ 即可播放';
+      }else{
+        ttl.textContent=lastErr===153?'請確認瀏覽器未擋 Referer（錯誤 153）':'背景音樂離線或受限';
+        ttl.title=`YouTube 無法播放（代碼 ${lastErr}），點擊前往原連結`;
+      }
+    }
+  }
+  function applyAudio(){
+    if(!player||!ready)return;
+    try{
+      if(isMuted()){
+        player.mute();
+      }else{
+        player.unMute();
+        player.setVolume(targetVol());
+      }
+    }catch(e){}
+    updateUi();
+  }
+  function ensurePlayer(){
+    if(player||!window.YT||typeof window.YT.Player!=='function')return;
+    const mount=$('ytBgmMount');
+    if(!mount)return;
+    try{
+      const isHttp=/^https?:$/.test(location.protocol);
+      const pv=new URLSearchParams({
+        autoplay:'1',loop:'1',playlist:VIDEO_ID,
+        controls:'1',rel:'0',modestbranding:'1',playsinline:'1',enablejsapi:'1'
+      });
+      if(isHttp&&location.origin&&location.origin!=='null')pv.set('origin',location.origin);
+      const ifr=document.createElement('iframe');
+      ifr.id='ytBgmFrame';
+      ifr.width='200';ifr.height='113';
+      ifr.title='a quiet playlist for a quiet heart';
+      ifr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+      ifr.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
+      ifr.setAttribute('allowfullscreen','');
+      ifr.src=`https://www.youtube.com/embed/${VIDEO_ID}?${pv.toString()}`;
+      mount.replaceWith(ifr);
+      player=new window.YT.Player(ifr,{
+        events:{
+          onReady:()=>{
+            ready=true;
+            applyAudio();
+            if(wantPlay&&!isMuted()){try{player.playVideo()}catch(e){}}
+          },
+          onStateChange:e=>{
+            playing=(e.data===1);
+            if(e.data===0){
+              try{player.seekTo(0);player.playVideo()}catch(err){}
+            }
+          },
+          onError:e=>{
+            lastErr=e.data;
+            playing=false;
+            updateUi();
+          }
+        }
+      });
+    }catch(e){lastErr='init';updateUi()}
+  }
+  function loadApi(){
+    if(window.YT&&typeof window.YT.Player==='function'){ensurePlayer();return}
+    if(apiLoading)return;
+    apiLoading=true;
+    const prevReady=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=()=>{
+      if(typeof prevReady==='function'){try{prevReady()}catch(e){}}
+      ensurePlayer();
+    };
+    const sc=document.createElement('script');
+    sc.src='https://www.youtube.com/iframe_api';
+    sc.async=true;
+    sc.onerror=()=>{lastErr='offline';updateUi()};
+    document.head.appendChild(sc);
+  }
+  function start(){
+    wantPlay=true;
+    loadApi();
+    if(player&&ready){
+      applyAudio();
+      if(!isMuted()){try{player.playVideo()}catch(e){}}
+    }
+    updateUi();
+  }
+  function tryResume(){
+    if(wantPlay&&player&&ready&&!playing&&!isMuted()){
+      applyAudio();
+      try{player.playVideo()}catch(e){}
+    }
+  }
+  function setGlobalMuted(v){globalMuted=!!v;applyAudio()}
+  function toggleMute(){localMuted=!localMuted;applyAudio();if(!isMuted()&&wantPlay)tryResume()}
+  function setVolume(v){
+    ST.bgmVol=clamp(Math.round(+v||0),0,100);
+    if(localMuted&&ST.bgmVol>0)localMuted=false;
+    applyAudio();
+  }
+  loadApi();
+  return{
+    start,tryResume,setGlobalMuted,toggleMute,setVolume,
+    state:()=>({bgmReady:ready,bgmPlaying:playing,bgmMuted:isMuted(),bgmVol:targetVol(),bgmErr:lastErr})
+  };
+})();
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function shuffleArr(arr){
   const a=arr.slice();
@@ -4598,9 +4765,16 @@ async function enableCameraFlow(onMsg){
 $('camSel').onchange=async e=>{ST.cam=e.target.value;saveST();try{await startCam(ST.cam)}catch(err){flashMsg('這顆鏡頭打不開')}};
 $('shareBaseInput').value=ST.shareBase||'';
 $('shareBaseInput').onchange=e=>{ST.shareBase=e.target.value.trim();saveST();if(curResult)drawQR(buildShareUrls(curResult).qrUrl)};
-$('goMouse').onclick=()=>{SFX.unlock();closeIntro()};
-$('goCam').onclick=async()=>{SFX.unlock();const ok=await enableCameraFlow(setStatus);if(ok)closeIntro()};
+$('goMouse').onclick=()=>{SFX.unlock();BGM.start();closeIntro()};
+$('goCam').onclick=async()=>{SFX.unlock();BGM.start();const ok=await enableCameraFlow(setStatus);if(ok)closeIntro()};
 if($('sfxBtn'))$('sfxBtn').onclick=()=>{SFX.unlock();SFX.toggle()};
+if($('bgmBtn'))$('bgmBtn').onclick=()=>{SFX.unlock();BGM.toggleMute()};
+if($('bgmExpand'))$('bgmExpand').onclick=()=>{
+  const dock=$('bgmDock');if(!dock)return;
+  const open=dock.classList.toggle('is-open');
+  $('bgmExpand').setAttribute('aria-expanded',open?'true':'false');
+  $('bgmExpand').textContent=open?'▼':'▲';
+};
 $('calibStartCam').onclick=async()=>{
   const btn=$('calibStartCam');btn.disabled=true;
   const ok=await enableCameraFlow(t=>{btn.textContent=t||'開啟鏡頭'});
@@ -4614,7 +4788,8 @@ const SL=[
   ['openT','張開門檻（高於它＝張開）',1.1,2.2,.01],
   ['zx','操作範圍左右留白',0,.3,.01],
   ['zy0','操作範圍上緣',0,.45,.01],
-  ['zy1','操作範圍下緣',.5,1,.01]
+  ['zy1','操作範圍下緣',.5,1,.01],
+  ['bgmVol','背景音樂音量',0,100,5]
 ];
 function buildSliders(){
   const box=$('sliders');box.textContent='';
@@ -4632,6 +4807,7 @@ function buildSliders(){
       if(k==='openT'&&ST.fistT>ST.openT-.1)ST.fistT=+(ST.openT-.1).toFixed(2);
       if(k==='zy0'&&ST.zy1<ST.zy0+.15)ST.zy1=+(ST.zy0+.15).toFixed(2);
       if(k==='zy1'&&ST.zy0>ST.zy1-.15)ST.zy0=+(ST.zy1-.15).toFixed(2);
+      if(k==='bgmVol')BGM.setVolume(ST.bgmVol);
       saveST();syncSliders();
     };
     top.append(t,o);l.append(top);box.append(l,i);
@@ -4650,7 +4826,7 @@ function toggleCalib(on){
   cv.style.cursor=on?'auto':'none';
 }
 $('calibDone').onclick=()=>toggleCalib(false);
-$('calibReset').onclick=()=>{const cam=ST.cam;Object.assign(ST,DEF,{cam});$('shareBaseInput').value='';saveST();buildSliders()};
+$('calibReset').onclick=()=>{const cam=ST.cam;Object.assign(ST,DEF,{cam});$('shareBaseInput').value='';BGM.setVolume(ST.bgmVol);saveST();buildSliders()};
 
 /* ===== 滑鼠、鍵盤與紀念卡匯出 ===== */
 function mouseHand(e){
@@ -4663,11 +4839,11 @@ function releaseMouse(){
   if(h){h.fist=false;h.seen=performance.now()}
 }
 addEventListener('pointermove',e=>{
-  pointerOverUi=!!(e.target&&e.target.closest&&e.target.closest('#result,#calib,#intro,#adminBox,.top-tools'));
+  pointerOverUi=!!(e.target&&e.target.closest&&e.target.closest('#result,#calib,#intro,#adminBox,#bgmDock,.top-tools'));
   if(!introOn&&!calibOn)mouseHand(e);
 });
 cv.addEventListener('pointerdown',e=>{
-  SFX.unlock();
+  SFX.unlock();BGM.tryResume();
   if(introOn||calibOn||e.button!==0)return;
   pointerOverUi=false;
   const h=mouseHand(e);h.x=h.tx;h.y=h.ty;h.fist=true;h.closed=true;
@@ -4678,15 +4854,16 @@ addEventListener('blur',releaseMouse);
 
 addEventListener('keydown',e=>{
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  SFX.unlock();
+  SFX.unlock();BGM.tryResume();
   const k=e.key.toLowerCase();
   if(k==='escape'&&!$('qrZoom').hidden){closeQrZoom();return}
   if(k==='escape'&&calibOn){toggleCalib(false);return}
-  // W6 kiosk 模式下管理員熱鍵（C/M/H/V/O）改需 Ctrl+Shift+鍵防路人誤觸
+  // W6 kiosk 模式下管理員熱鍵（C/M/H/V/O/B）改需 Ctrl+Shift+鍵防路人誤觸
   const adminMod=!KIOSK||(e.ctrlKey&&e.shiftKey);
-  if(KIOSK&&e.ctrlKey&&e.shiftKey&&'cmhvo'.includes(k))e.preventDefault();
+  if(KIOSK&&e.ctrlKey&&e.shiftKey&&'cmhvob'.includes(k))e.preventDefault();
   if(k==='f'&&!e.ctrlKey&&!e.metaKey){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{});return}
   if(k==='s'&&!e.ctrlKey&&!e.metaKey){SFX.toggle();return}
+  if(k==='b'&&adminMod&&(KIOSK||(!e.ctrlKey&&!e.metaKey&&!e.altKey))){BGM.toggleMute();return}
   if(k==='h'&&adminMod){hudOn=!hudOn;return}
   if(introOn)return;
   if(k==='v'&&adminMod)showVideo=!showVideo;
@@ -4784,7 +4961,7 @@ window.__shijiState=()=>({
   platenY:PR.platenY,wallH:PR.wallH,tile:TILE,rackTile:RACK_TILE,sideGrid:SIDE_GRID,
   sideAreas:SIDE_AREAS,shuffleBtn:{cx:SHUFFLE_BTN.cx,cy:SHUFFLE_BTN.cy,r:SHUFFLE_BTN.r},
   crank:{cx:PR.crankX,cy:PR.crankY,r:PR.crankR},
-  hudOn,kiosk:KIOSK,reducedMotion:REDUCED_MOTION,sfxMuted:SFX.isMuted(),attractAlpha,
+  hudOn,kiosk:KIOSK,reducedMotion:REDUCED_MOTION,sfxMuted:SFX.isMuted(),...BGM.state(),attractAlpha,
   lastQrUrl,lastLocalShareHref,curMonth:curResult?curResult.m:null,curEgg:curResult?curResult.egg:null,monthPal:curResult?getMonthColors(curResult.m):null,
   scatteredCount:scatteredSlots.length,
   scatteredByCat:Object.fromEntries(KEYS.map(k=>[k,scatteredSlots.filter(s=>s.cat===k).length])),
@@ -4818,6 +4995,7 @@ if(KIOSK){
   document.body.classList.add('kiosk-mode');
   hudOn=false;
   closeIntro();
+  BGM.start();
   enableCameraFlow(t=>{if(t)flashMsg(t)}).then(ok=>{
     if(!ok)flashMsg('展場模式已啟動（滑鼠／觸控可用）');
   }).catch(()=>{});
