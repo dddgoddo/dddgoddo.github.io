@@ -4671,8 +4671,9 @@ function detect(now){
   const t0=performance.now();
   try{
     let detSrc=video;
-    if(useDetCanvas&&video.videoWidth>480){
-      const dw=480,dh=Math.max(1,Math.round(480*video.videoHeight/video.videoWidth));
+    // GPU 模式直傳 <video> 避免 2D 畫布回讀同步開銷；僅 CPU 退回模式降採樣到 320px
+    if(useDetCanvas&&detDelegate==='CPU'&&video.videoWidth>320){
+      const dw=320,dh=Math.max(1,Math.round(320*video.videoHeight/video.videoWidth));
       if(!detCanvas){detCanvas=document.createElement('canvas');detCtx=detCanvas.getContext('2d')}
       if(detCanvas.width!==dw||detCanvas.height!==dh){detCanvas.width=dw;detCanvas.height=dh}
       detCtx.drawImage(video,0,0,dw,dh);
@@ -4690,8 +4691,9 @@ function detect(now){
     const t1=performance.now();
     const cost=Math.max(0,t1-t0);
     detCostMs=detCostMs?detCostMs*0.75+cost*0.25:cost;
-    // 依單幀推論耗時自適應讓出主執行緒，避免低階筆電／CPU 退回模式拖死畫面
-    nextDetAt=t1+(detCostMs<=10?22:Math.min(60,Math.max(18,detCostMs*0.55)));
+    // 依單幀推論耗時自適應讓出主執行緒（快 GPU 不人為限頻，慢 GPU／CPU 留喘息）
+    const gap=detCostMs<=6?4:(detCostMs<=14?12:Math.min(60,Math.max(18,detCostMs*0.55)));
+    nextDetAt=t1+gap;
     detRunning=false;
   }
   const asp=(video.videoWidth||16)/(video.videoHeight||9);
@@ -4861,8 +4863,9 @@ async function loadLandmarker(){
   const mod=await withTimeout(import(bundleUrl),18000,'手勢模組載入逾時');
   const V=mod.HandLandmarker?mod:mod.default;
   const fsr=await withTimeout(V.FilesetResolver.forVisionTasks(wasmUrl),18000,'WASM 載入逾時');
-  // W8 效能優化：numHands 降為 2（僅需追蹤 2 隻玩家手）
-  const opts=d=>({baseOptions:{modelAssetPath:modelUrl,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+  // 預設 numHands=1：避免只伸一隻手時 MediaPipe 每幀重跑全圖手掌偵測找第 2 隻手（可用 ?hands=2 切回雙手）
+  const maxHands=URL_PARAMS.get('hands')==='2'?2:1;
+  const opts=d=>({baseOptions:{modelAssetPath:modelUrl,delegate:d},runningMode:'VIDEO',numHands:maxHands,minHandDetectionConfidence:.5,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
   try{landmarker=await withTimeout(V.HandLandmarker.createFromOptions(fsr,opts('GPU')),18000,'模型初始化逾時');detDelegate='GPU'}
   catch(e){landmarker=await withTimeout(V.HandLandmarker.createFromOptions(fsr,opts('CPU')),18000,'模型初始化逾時');detDelegate='CPU'}
 }
